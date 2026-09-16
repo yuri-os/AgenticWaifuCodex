@@ -31,7 +31,7 @@ The design consequence is direct: **put the two things you most need the model t
 
 Two corollaries fall out of the same mechanism:
 
-- **The post-history slot is the strongest single lever for reply-shaping**, precisely because it is the last thing before generation — maximum recency. A short directive there outperforms the same directive stated once, far up in the persona block. Use it sparingly and for *this-reply* concerns (register, length, "don't narrate the user's actions"), not for identity.
+- **The post-history slot is the strongest single lever for reply-shaping**, precisely because it is the last thing before generation — maximum recency. A short directive there outperforms the same directive stated once, far up in the persona block. Use it sparingly and for *this-reply* concerns (register, length, "don't narrate the user's actions"), not for identity. The same recency that makes PHI powerful makes a *long* PHI a trap: fusing the whole `CONSTITUTION.md#Hard limits` section onto the user line makes "hey" look like a hundred-word ask, and she recites the constitution back. PHI is a **compact restatement** of the limits — a few sentences — not the section dumped verbatim. The reference keeps Hard limits short for that reason (→ ch. 33).
 - **A fact that must not be forgotten cannot just be *present* — it must be *placed*.** Retrieval that drops the user's name into the middle of a long context is retrieval that will sometimes be ignored. This is why memory injection is reranked and capped (→ ch. 15), and why "she has the fact but doesn't use it" is usually a positional problem, not a retrieval failure.
 
 ### The third injection point: depth
