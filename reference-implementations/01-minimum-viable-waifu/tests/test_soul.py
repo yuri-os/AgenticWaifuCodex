@@ -33,12 +33,12 @@ def test_card_version_stamp(vault):
 
 
 def test_macros_substitute_everywhere(vault):
-    soul = loader(vault, user_name="Grant").load()
+    soul = loader(vault, user_name="Sam").load()
     for text in (soul.voice_law, soul.backbone, soul.scenario,
                  soul.examples, soul.hard_limits,
                  *(e.content for e in soul.lorebook)):
         assert "{{user}}" not in text and "{{char}}" not in text
-    assert "Grant" in soul.backbone   # CONSTITUTION#Identity speaks about {{user}}
+    assert "Sam" in soul.backbone   # CONSTITUTION#Identity speaks about {{user}}
 
 
 def test_examples_are_start_blocks(vault):

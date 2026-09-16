@@ -104,8 +104,8 @@ async def test_malformed_utility_reply_is_never_fatal(vault):
     store = make_store(vault, FakeUtility("SORRY I CANNOT JSON TODAY {broken"))
     before = store.read_user_md()
     result = await store.remember(Record(session_id="s", turn_index=0,
-                                         user_msg="my name is Grant",
-                                         reply="Grant."))
+                                         user_msg="my name is Sam",
+                                         reply="Sam."))
     assert result.chunks_indexed == 1        # the journal + index still happened (§6.2)
     assert store.read_user_md() == before
 
@@ -114,8 +114,53 @@ def test_apply_ops_merges_instead_of_duplicating():
     from app.memory.partner import Op, apply_ops
     md = "## Stable\n\n- prefers mornings quiet\n"
     md = apply_ops(md, [Op("Stable", "prefers quiet mornings", "add", 0.9)])
-    assert md.count("mornings") == 1          # near-duplicate add is skipped
+    assert md.count("mornings") == 1          # same-slot add replaces, not stacks
     md = apply_ops(md, [Op("Stable", "prefers loud mornings now", "update", 0.9)])
     assert "loud mornings" in md and "quiet" not in md
     md = apply_ops(md, [Op("Stable", "prefers loud mornings now", "remove", 0.9)])
     assert "mornings" not in md
+
+
+def test_a_contradicting_add_replaces_the_old_bullet():
+    """The live-vault failure: wanted, then not, both survived as adds because
+    overlap was ~0.4 and the extractor never emits `update`."""
+    from app.memory.partner import Op, apply_ops
+    md = ("## Stable\n\n"
+          "- Does not want to keep the 'calming-settle' skill.\n")
+    md = apply_ops(md, [Op(
+        "Stable",
+        "Wants Yuri to have a specific skill called 'calming-settle'",
+        "add", 0.9)])
+    assert md.count("calming-settle") == 1
+    assert "Does not want" not in md
+    assert "Wants Yuri" in md
+
+
+def test_parse_ops_accepts_what_helps_alias():
+    from app.memory.partner import HELPS, parse_ops
+    ops = parse_ops(
+        '{"ops": [{"section": "What helps", "text": "Hates being asked if okay",'
+        ' "op": "add", "confidence": 0.9}]}')
+    assert len(ops) == 1 and ops[0].section == HELPS
+
+
+def test_extractor_provenance_is_scrubbed():
+    from app.memory.partner import Op, apply_ops
+    md = apply_ops(
+        "## Stable\n",
+        [Op("Stable", "Name is Sam (implied by research/about_sam.md).",
+            "add", 0.9)])
+    assert "Name is Sam" in md
+    assert "implied by" not in md
+    assert "about_sam" not in md
+
+
+def test_an_unrelated_fact_does_not_evict_a_short_one():
+    """Same-slot merge must not treat 'Likes blue.' as a subset of 'Likes dogs.'"""
+    from app.memory.partner import Op, apply_ops
+    md = "## Stable\n\n- Likes blue.\n- Allergic to peanuts.\n"
+    md = apply_ops(md, [Op("Stable", "Likes dogs.", "add", 0.9)])
+    for kept in ("Likes blue.", "Allergic to peanuts.", "Likes dogs."):
+        assert kept in md, f"{kept!r} was eaten:\n{md}"
+    md = apply_ops(md, [Op("Stable", "Allergic to cats.", "add", 0.9)])
+    assert "Allergic to peanuts." in md and "Allergic to cats." in md

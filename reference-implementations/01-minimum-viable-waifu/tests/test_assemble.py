@@ -34,14 +34,14 @@ def mem(text: str, days_old: int = 0) -> Memory:
 
 
 def build(soul=None, **over):
-    kw = dict(user_md="- name is Grant  USERMD-MARKER",
+    kw = dict(user_md="- name is Sam  USERMD-MARKER",
               summary="They have been talking about the move. SUMMARY-MARKER.",
               memories=[mem("you: my sister is Mira\nyuri: noted MEMORY-MARKER")],
               lore=soul.lorebook if soul else [],
               window=[{"role": "user", "content": "earlier message"},
                       {"role": "assistant", "content": "earlier reply"}],
               user_msg="tell me about the lab",
-              user_name="Grant")
+              user_name="Sam")
     kw.update(over)
     return asm.assemble(soul or tiny_soul(), **kw)
 

@@ -19,13 +19,41 @@ from pathlib import Path
 
 from app import vaultgit
 
-SECTIONS = ("Stable", "Ongoing", "Don't forget")
+HELPS = "What helps, and what doesn't"
+SECTIONS = ("Stable", "Ongoing", "Don't forget", HELPS)
+# The model types "What helps" as readily as the full heading; an exact-string
+# match dropped those ops (live GLM-5.2 put how-they-asked-her-to-be there).
+_CANON = {
+    "stable": "Stable",
+    "ongoing": "Ongoing",
+    "don t forget": "Don't forget",
+    "dont forget": "Don't forget",
+    "what helps": HELPS,
+    "what helps and what doesn t": HELPS,
+    "what helps and what does not": HELPS,
+    "what helps and what doesnt": HELPS,
+}
+
+
+def _norm_heading(heading: str) -> str:
+    text = re.sub(r"\{\{.*?\}\}", " ", str(heading or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def canon_section(heading: str) -> str | None:
+    return _CANON.get(_norm_heading(heading))
+
+
 QUARANTINE_CONFIDENCE = 0.6   # below this, an op waits for corroboration (§6.3)
 UNSCORED_CONFIDENCE = 0.0     # a claim the model returned with NO confidence must
                               # be corroborated before it lands — "unsure" fails
                               # safe, matching the quarantine stance (§6.3). Do NOT
                               # default this high: a missing score is not certainty.
 CORROBORATION_OVERLAP = 0.5   # token-overlap that counts as "the same claim again"
+KEY_MATCH_OVERLAP = 0.5       # Jaccard over content tokens: same *slot* when
+                              # topic keys disagree (a paraphrase without a
+                              # quoted name). Containment-over-min ate unrelated
+                              # short bullets ("Likes blue." vs "Likes dogs.").
 
 EXTRACT_SYSTEM = """\
 You maintain a memory file about THE USER (the human), from a chat transcript.
@@ -36,17 +64,23 @@ The transcript has two speakers:
 
 Extract only DURABLE facts THE USER stated ABOUT THEMSELVES, worth remembering
 across sessions: their identity/name, stable preferences, ongoing situations or
-goals, explicit "remember this" items. Rules:
+goals, explicit "remember this" items. This is a revision, not a log: if a new
+claim restates or contradicts a line already in USER.md, use update or remove.
+Rules:
   - Use ONLY the user's ("you:") lines as the source of facts.
   - NEVER record the companion's self-description as a fact about the user. If the
     companion says "My name is Yuri", that is the COMPANION's name, not the user's.
+  - Identity, tastes, job → "Stable". Current situations → "Ongoing".
+    Explicit "remember this" → "Don't forget".
+  - How they want to be treated, and how they asked YOU to be →
+    "What helps, and what doesn't".
   - If the user only asked a question or stated nothing durable about themselves,
     return {"ops": []}.
   - Ignore ephemeral chit-chat and roleplay stage directions.
 
 Return JSON, nothing else:
-{ "ops": [ { "section": "Stable"|"Ongoing"|"Don't forget", "text": string,
-            "op": "add"|"update"|"remove", "confidence": 0..1 } ] }
+{ "ops": [ { "section": "Stable"|"Ongoing"|"Don't forget"|"What helps, and what doesn't",
+            "text": string, "op": "add"|"update"|"remove", "confidence": 0..1 } ] }
 Return {"ops": []} if nothing durable was stated."""
 
 
@@ -74,12 +108,15 @@ def parse_ops(raw: str) -> list[Op]:
         return []
     ops = []
     for o in data.get("ops", []):
-        if not isinstance(o, dict) or o.get("section") not in SECTIONS:
+        if not isinstance(o, dict):
+            continue
+        section = canon_section(o.get("section", ""))
+        if section is None:
             continue
         text = str(o.get("text", "")).strip()
         if not text:
             continue
-        ops.append(Op(section=o["section"], text=text,
+        ops.append(Op(section=section, text=text,
                       op=o.get("op", "add"),
                       # a missing confidence is treated as UNSCORED (fails safe to
                       # the quarantine), never as certainty (§6.3).
@@ -100,25 +137,104 @@ async def extract_ops(utility, user_md: str, exchange: str) -> tuple[str, list[O
 
 
 # --- merging ops into USER.md ------------------------------------------------
+# The extractor will emit `add`. Same-slot add becomes update in *this* function;
+# "merge, don't duplicate" is not a hope the model will pick `op: update`.
+
+_STOP = frozenset("""
+    a an the to of and or is are was be been being for with that this these those
+    they their them she her he his him i my me we our you your yuri user
+    prefers prefer likes like wants want does did do doing not never always
+    really just also currently working on in at from about as it its
+    """.split())
+_NEG = re.compile(
+    r"\b(not|never|don't|doesn't|does not|do not|no longer|hate|hates|"
+    r"won't|will not|stop|stopped)\b",
+    re.I)
+_PROVENANCE = re.compile(
+    r"\s*\((?:implied by|from|see|source:?|cf\.)[^)]*\)",
+    re.I)
+_PLACEHOLDER = re.compile(r"^_+\(.*\)_+\s*$")
+_BULLET_MARKER = re.compile(r"^(?:[-*•]\s+)+")
+
+
+def scrub(text: str) -> str:
+    """Facts, not citations, not markup the renderer will add again."""
+    text = _PROVENANCE.sub("", text or "").strip()
+    text = re.sub(r"\s+", " ", text)
+    text = _BULLET_MARKER.sub("", text).strip()
+    if _PLACEHOLDER.match(text):
+        return ""
+    return text
+
 
 def _tokens(s: str) -> set[str]:
     return set(re.findall(r"[a-z0-9']+", s.lower()))
 
 
+def _content_tokens(s: str) -> set[str]:
+    return _tokens(s) - _STOP
+
+
 def _overlap(a: str, b: str) -> float:
-    ta, tb = _tokens(a), _tokens(b)
+    """Jaccard over content tokens. Containment-over-min made every short
+    bullet a subset of every longer one sharing a word."""
+    ta, tb = _content_tokens(a), _content_tokens(b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / len(ta | tb)
+
+
+def _containment(a: str, b: str) -> float:
+    ta, tb = _content_tokens(a), _content_tokens(b)
     if not ta or not tb:
         return 0.0
     return len(ta & tb) / min(len(ta), len(tb))
 
 
+def topic_key(text: str) -> str:
+    """A stable slot so 'wants X' and 'does not want X' collide."""
+    quoted = re.findall(r"[\"'']([^\"'']+)[\"'']", text)
+    if quoted:
+        return quoted[0].lower().strip()
+    hyph = re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", text.lower())
+    if hyph:
+        return hyph[0]
+    words = [w for w in re.findall(r"[a-z0-9']+", text.lower())
+             if w not in _STOP and len(w) > 2]
+    words = sorted(set(words), key=lambda w: (-len(w), w))[:3]
+    return " ".join(sorted(words))
+
+
+def polarity(text: str) -> int:
+    return -1 if _NEG.search(text or "") else 1
+
+
+def same_slot(a: str, b: str, *, loose: bool = False) -> bool:
+    """Do these two bullets occupy the same slot?
+
+    Strict by default: this is what *deletes* a bullet. 'Likes blue.' and
+    'Likes dogs.' share a head word and nothing else — they must both survive.
+    `loose=True` is for an explicit update/remove, where the model named a line.
+    """
+    if not a or not b:
+        return False
+    if topic_key(a) and topic_key(a) == topic_key(b):
+        return True
+    if loose:
+        return _containment(a, b) >= KEY_MATCH_OVERLAP
+    return _overlap(a, b) >= KEY_MATCH_OVERLAP
+
+
 def apply_ops(user_md: str, ops: list[Op]) -> str:
-    """Merge, don't blindly append (§6.3): `update` replaces the closest
-    existing line, `remove` drops it, `add` skips near-duplicates. Sections
-    are created on demand — the seeded USER.md's narrative sections are left
-    untouched alongside them."""
+    """Merge, don't blindly append (§6.3): same-slot `add` becomes update,
+    a contradiction replaces, `remove` drops the slot. Sections are created
+    on demand — the seeded USER.md's narrative sections are left untouched
+    alongside them."""
     lines = user_md.splitlines()
     for op in ops:
+        text = scrub(op.text)
+        if not text and op.op != "remove":
+            continue
         header = f"## {op.section}"
         if header not in lines:
             if lines and lines[-1].strip():
@@ -129,26 +245,21 @@ def apply_ops(user_md: str, ops: list[Op]) -> str:
         while end < len(lines) and not lines[end].startswith("## "):
             end += 1
         bullet_idx = [i for i in range(start, end) if lines[i].lstrip().startswith("- ")]
-
-        def best_match(threshold: float) -> int | None:
-            scored = [(i, _overlap(lines[i].lstrip("- ").strip(), op.text))
-                      for i in bullet_idx]
-            scored = [(i, s) for i, s in scored if s >= threshold]
-            return max(scored, key=lambda t: t[1])[0] if scored else None
+        loose = op.op in ("update", "remove")
+        idx = next((i for i in bullet_idx
+                    if same_slot(lines[i].lstrip("- ").strip(), text, loose=loose)),
+                   None)
 
         if op.op == "remove":
-            i = best_match(CORROBORATION_OVERLAP)
-            if i is not None:
-                lines.pop(i)
-        elif op.op == "update":
-            i = best_match(0.3)
-            if i is not None:
-                lines[i] = f"- {op.text}"
+            if idx is not None:
+                lines.pop(idx)
+        elif op.op == "update" or (op.op == "add" and idx is not None):
+            if idx is not None:
+                lines[idx] = f"- {text}"
             else:
-                lines.insert(end, f"- {op.text}")
-        else:  # add — skip if an equivalent line already exists
-            if best_match(0.8) is None:
-                lines.insert(end, f"- {op.text}")
+                lines.insert(end, f"- {text}")
+        else:  # add, no slot yet
+            lines.insert(end, f"- {text}")
     return "\n".join(lines).rstrip() + "\n"
 
 

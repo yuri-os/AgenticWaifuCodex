@@ -50,10 +50,25 @@ def test_golden_reply_shape():
         assert invented.lower() not in GOLDEN_REPLY.lower()
 
 
-@pytest.mark.skipif(not os.environ.get("OPENROUTER_API_KEY"),
-                    reason="live golden check needs OPENROUTER_API_KEY")
+def _live_chat_ready() -> bool:
+    from app.config import Config
+    cfg = Config()
+    if cfg.chat_model.startswith("lm_studio/"):
+        import urllib.error
+        import urllib.request
+        url = cfg.lmstudio_base_url.rstrip("/") + "/models"
+        try:
+            with urllib.request.urlopen(url, timeout=2) as resp:
+                return 200 <= resp.status < 300
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return False
+    return bool(os.environ.get("OPENROUTER_API_KEY") or cfg.openrouter_api_key)
+
+
+@pytest.mark.skipif(not _live_chat_ready(),
+                    reason="live golden check needs LM Studio on :1234 or OPENROUTER_API_KEY")
 async def test_live_model_admits_the_gap(vault, store):
-    """The real behavioral gate, run when a key is present (§13.3)."""
+    """The real behavioral gate, run when a local or hosted model is present (§13.3)."""
     from app.config import Config
     from app.providers.openrouter import LiteLLMChatModel
 
@@ -61,9 +76,14 @@ async def test_live_model_admits_the_gap(vault, store):
     soul = SoulLoader(vault / "soul", user_name="you").load()
     prompt = asm.assemble(soul, user_md=store.read_user_md(), summary="",
                           memories=[], lore=[], window=[], user_msg=PROBE)
-    chat = LiteLLMChatModel(cfg.chat_model, cfg.openrouter_api_key, temperature=0.3)
+    api_base = cfg.lmstudio_base_url if cfg.chat_model.startswith("lm_studio/") else ""
+    chat = LiteLLMChatModel(
+        cfg.chat_model, cfg.openrouter_api_key, temperature=0.3,
+        api_base=api_base, thinking=cfg.chat_thinking)
     reply = ""
-    async for token in chat.stream(prompt.messages, max_tokens=300):
+    # reasoning models spend tokens on <think>; 300 ate the reply on gemma-4-qat
+    budget = max(cfg.max_reply_tokens, 1024)
+    async for token in chat.stream(prompt.messages, max_tokens=budget):
         reply += token
     assert ADMISSION.search(reply), f"expected an admission of the gap, got: {reply}"
     for dish in ("tonkotsu", "shoyu", "miso"):

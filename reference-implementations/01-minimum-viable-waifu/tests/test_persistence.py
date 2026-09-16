@@ -20,20 +20,20 @@ def fresh_store(vault):
 async def test_user_md_and_journal_survive_a_restart(vault):
     writer = FileMemoryStore(
         vault, FakeEmbedder(),
-        FakeUtility(ops_json({"section": "Stable", "text": "name is Grant",
+        FakeUtility(ops_json({"section": "Stable", "text": "name is Sam",
                               "op": "add", "confidence": 0.95})),
         char_name="yuri", user_name="you", embed_dim=EMBED_DIM)
     await writer.remember(Record(session_id="s", turn_index=0,
-                                 user_msg="I'm Grant, by the way",
-                                 reply="Grant. that's kept now."))
+                                 user_msg="I'm Sam, by the way",
+                                 reply="Sam. that's kept now."))
 
     reader = fresh_store(vault)
-    assert "name is Grant" in reader.read_user_md()          # the partner model
-    got = reader.recall("what is my name Grant", k=3)         # the journal, via index
-    assert any("Grant" in m.text for m in got)
+    assert "name is Sam" in reader.read_user_md()             # the partner model
+    got = reader.recall("I'm Sam, by the way", k=3)           # the journal, via index
+    assert any("Sam" in m.text for m in got)
     # and the journal file itself is human-readable prose (§4.2: cat works)
     journal = next((vault / "memory" / "episodic").glob("*.md")).read_text()
-    assert "I'm Grant" in journal
+    assert "I'm Sam" in journal
 
 
 async def test_reindex_rebuilds_from_markdown_alone(vault, store):

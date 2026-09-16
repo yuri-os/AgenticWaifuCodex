@@ -26,7 +26,7 @@ def world(tmp_path):
     clock = VirtualClock(start=SIM_START.timestamp())
     vault = MindVault(tmp_path / "vault")
     w = WorldModelStore(vault, clock, controller=SpyController(),
-                        timers=TimerBoard(clock), user_name="Grant")
+                        timers=TimerBoard(clock), user_name="Sam")
     return w, clock
 
 
@@ -39,8 +39,8 @@ def test_situation_carries_the_host_lines_and_presence(world):
     text = w.situation()
     # the Build #4 lines survive: the injected clock's time, the embodiment law
     assert datetime.datetime.fromtimestamp(clock.now()).strftime("%H:%M") in text
-    assert EMBODIMENT.replace("{user}", "Grant") in text
-    assert "Grant hasn't spoken yet." in text
+    assert EMBODIMENT.replace("{user}", "Sam") in text
+    assert "Sam hasn't spoken yet." in text
     # …and the snapshot is a file in the Vault
     assert (w.vault.vault / "world" / "situation.md").read_text() == text
 
@@ -48,7 +48,7 @@ def test_situation_carries_the_host_lines_and_presence(world):
 def test_presence_and_away_arithmetic(world):
     w, clock = world
     w.observe(_sig("user_message", clock, text="hi"))
-    assert "Grant is here right now." in w.situation()
+    assert "Sam is here right now." in w.situation()
     w.observe(_sig("user_absent", clock))
     clock.advance(5 * 3600)
     assert "away about 5 hours" in w.situation()

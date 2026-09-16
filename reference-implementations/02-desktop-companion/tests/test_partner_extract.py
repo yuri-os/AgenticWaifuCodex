@@ -23,22 +23,22 @@ from app.providers.openrouter import LiteLLMUtilityModel
 
 
 def test_parse_ops_strips_think_block():
-    raw = ('<think>The user said their name is Grant. That is a durable identity '
+    raw = ('<think>The user said their name is Sam. That is a durable identity '
            'fact, so I should add it under Stable.</think>\n'
-           '{"ops": [{"section": "Stable", "text": "User\'s name is Grant", '
+           '{"ops": [{"section": "Stable", "text": "User\'s name is Sam", '
            '"op": "add", "confidence": 1.0}]}')
     ops = partner.parse_ops(raw)
     assert len(ops) == 1
-    assert ops[0].section == "Stable" and "Grant" in ops[0].text
+    assert ops[0].section == "Stable" and "Sam" in ops[0].text
 
 
 def test_parse_ops_survives_braces_inside_think():
     """A think block that itself contains { } must not corrupt the JSON scan."""
     raw = ('<think>maybe {"section": "Ongoing"}? no, it is stable.</think>'
-           '{"ops": [{"section": "Stable", "text": "Grant", "op": "add", '
+           '{"ops": [{"section": "Stable", "text": "Sam", "op": "add", '
            '"confidence": 1.0}]}')
     ops = partner.parse_ops(raw)
-    assert len(ops) == 1 and ops[0].text == "Grant"
+    assert len(ops) == 1 and ops[0].text == "Sam"
 
 
 def _capture_messages(monkeypatch) -> dict:

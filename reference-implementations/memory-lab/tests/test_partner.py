@@ -55,9 +55,27 @@ def test_removals_apply_immediately(tmp_path):
 def test_apply_ops_merges_not_duplicates():
     md = "## Stable\n\n- their name is Sam\n"
     out = apply_ops(md, [Op("Stable", "their name is Sam", confidence=0.9)])
-    assert out.count("their name is Sam") == 1               # add skips near-dup
+    assert out.count("their name is Sam") == 1               # same-slot add replaces
     out2 = apply_ops(md, [Op("Stable", "their name is Samuel", op="update")])
     assert "Samuel" in out2 and "name is Sam\n" not in out2  # update replaces
+
+
+def test_a_contradicting_add_replaces_the_old_bullet():
+    md = "## Stable\n\n- Does not want to keep the 'calming-settle' skill.\n"
+    out = apply_ops(md, [Op(
+        "Stable",
+        "Wants Yuri to have a specific skill called 'calming-settle'",
+        confidence=0.9)])
+    assert out.count("calming-settle") == 1
+    assert "Does not want" not in out
+
+
+def test_parse_ops_accepts_what_helps_alias():
+    from memory.partner import HELPS
+    ops = parse_ops(
+        '{"ops": [{"section": "What helps", "text": "Hates being asked if okay",'
+        ' "op": "add", "confidence": 0.9}]}')
+    assert len(ops) == 1 and ops[0].section == HELPS
 
 
 def test_parse_ops_tolerates_garbage():

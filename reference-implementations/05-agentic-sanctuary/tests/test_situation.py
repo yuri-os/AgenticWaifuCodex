@@ -34,8 +34,8 @@ def test_clock_line_is_the_injected_clock():
 
 
 def test_embodiment_truth_is_present_and_names_the_user():
-    text = _render(VirtualClock(), user="Grant")
-    assert EMBODIMENT.replace("{user}", "Grant") in text
+    text = _render(VirtualClock(), user="Sam")
+    assert EMBODIMENT.replace("{user}", "Sam") in text
     # the law itself, not a paraphrase
     assert "Never say you have no body" in text
     assert "You know you run as an AI" in text
