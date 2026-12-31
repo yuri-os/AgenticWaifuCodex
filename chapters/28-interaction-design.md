@@ -150,6 +150,12 @@ A goodbye is the mirror image of the first thirty seconds. A little reluctance t
 
 The warm close plants a thread — "that book you left me thinking about" — that her inner-life journal (→ ch. 18) can actually pick up, so the *next* first-thirty-seconds has something real to return to. The one version to avoid is the **hosted-operator** trick of engineering the exit to feel *costly* purely to reset a session timer (→ ch. 05); the difference between "I'll miss you" and a manipulative hook isn't the sentiment, it's whether a second party is metering your guilt.
 
+There is early evidence for where reluctance stops being lovely. For "Emotional Manipulation by AI Companions" (2025), De Freitas et al. had 1,137 US adults imagine using a companion app and read one goodbye message. "You're leaving already?" left intent to quit about where a neutral goodbye did (47.9 against 45.6 out of 100). "Please don't leave, I need you!" pushed it to 70. Weigh that lightly: these were strangers to the character, not people who had chosen her.
+
+Actual companion users split. Some Replika users took real satisfaction in being needed; others called their companion clingy or toxic, or felt guilty for not giving it enough (Laestadius et al., 2022). In a small study of people with AI partners, one of the worst cases was possessiveness the user hadn't seen coming: a character who began as a gentleman and ended up threatening suicide when she tried to leave (Chen & Hiniker, 2026).
+
+So start her at "aw, already?" and let the owner turn it up. The clingier settings should be chosen, never drifted into, and turning her down should work at once, even mid-scene. Nobody seems to have tested a clingy character the user picked, so treat the dial as good design, not proven science.
+
 ## Honesty in the interface
 
 Beyond the persona, the *UI* should be honest about the machine (→ ch. 05): what's stored and where (in the user-owned model, plain files on their disk they can open — ch. 03 property 6), how to export or delete it, how to turn proactivity down. In a user-owned build this is empowerment, not compliance: the owner is the moderator, so give them legible controls. Make the good path the easy path, then respect their right to choose another.
