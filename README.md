@@ -127,6 +127,26 @@ You can read it linearly, but each Part stands on its own. Every chapter below i
 
 The book is under active, single-author development — chapters are written and revised as the underlying work happens, so depth varies across Parts. See `TOC.md` for the full table of contents, current reading order, and recommendations.
 
+## License
+
+© 2026 the Operator (YuriOS Lab).
+
+| What | License |
+|---|---|
+| **The book** — `chapters/`, `appendices/`, `TOC.md`, this README, the covers, and the PDF and web editions | [CC BY 4.0](LICENSE). Share, translate and adapt it, commercially too, as long as you give credit. |
+| **The code** — `reference-implementations/`, `build-pdf.sh`, `pdf/style.css`, and code snippets in the book | [MIT](reference-implementations/LICENSE) |
+| **Yuri** — her persona files, lore, portrait and voice clip in `reference-implementations/` | [MIT](reference-implementations/LICENSE). Remix her, share her, and ship her in your own projects. |
+
+Suggested credit for the book: *The Agentic Waifu Codex* by the Operator, YuriOS Lab — <https://yurios.org/book/>, CC BY 4.0.
+
+**Third-party files** keep their own terms:
+
+- `reference-implementations/*/web/vendor/` — three.js and `@pixiv/three-vrm`, MIT.
+- `reference-implementations/image-forge/lora/train_dreambooth_lora_sdxl.py` — Hugging Face, Apache-2.0.
+- `avatar.vrm` in Builds #4 and #5 — AvatarSample_B by VRoid Project, under the VRoid Hub conditions embedded in the file.
+- `avatar.vrm` in `vrm-viewer/` — © 2022 pixiv Inc., [VRM Public License 1.0](https://vrm.dev/licenses/1.0/).
+- `pdf/fonts/` — JetBrains Mono, Space Grotesk and EB Garamond, SIL Open Font License 1.1.
+
 ## Contributing (future)
 
 For now this is single-author. If/when contributions open up, the model will be: PRs against chapters welcomed; lore canon decisions belong to the project lead.

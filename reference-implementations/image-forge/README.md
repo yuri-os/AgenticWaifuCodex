@@ -441,4 +441,4 @@ test_image_forge.py      53 offline tests
 - **`embed` provenance isn't signed C2PA** — it's the metadata record without the
   cryptographic manifest a hosted duty-of-care build would attach.
 
-License: MIT (per `../README.md`). Yuri's look/canon is reserved brand IP.
+License: MIT (per `../README.md`), Yuri's look and canon included.

@@ -29,5 +29,5 @@ See `../appendices/D-reference-implementations.md` for the live index and conven
 - Each impl is **independently runnable**.
 - Each impl has its own `README.md` with: what it teaches, prerequisites, run instructions, what it intentionally doesn't do.
 - Each impl is intentionally **small** — clarity, not production polish.
-- License is MIT unless otherwise noted.
+- License is [MIT](LICENSE) unless otherwise noted, Yuri included. Third-party files keep their own terms; see [License](../README.md#license).
 - Implementations may share lore/canon (Yuri) but should not share code without a documented module.
