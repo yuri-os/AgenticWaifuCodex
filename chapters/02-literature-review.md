@@ -756,7 +756,7 @@ Compressed:
 **What we know:**
 
 - Persona quality is gated by *prompt/card craft*, not raw model size.
-- Memory matters more than any other technical feature for long-term user retention.
+- Felt continuity is among the most important features for long-term attachment; a good summary used well matters more than storing everything.
 - Unilateral product changes that affect emotional intimacy destroy trust permanently.
 - The audience for AI companions is large, growing, and willing to pay.
 - The *benefit* users get is mediated by trust and feeling heard, not by raw capability (De Freitas et al., 2025) — the empirical basis for this book's fiduciary stance.
