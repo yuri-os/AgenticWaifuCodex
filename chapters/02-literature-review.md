@@ -756,7 +756,7 @@ Compressed:
 **What we know:**
 
 - Persona quality is gated by *prompt/card craft*, not raw model size.
-- Felt continuity is among the most important features for long-term attachment; a good summary used well matters more than storing everything.
+- Felt continuity is among the most important features for long-term attachment; a good summary used well matters more than storing everything (Sumida et al., 2026).
 - Unilateral product changes that affect emotional intimacy destroy trust permanently.
 - The audience for AI companions is large, growing, and willing to pay.
 - The *benefit* users get is mediated by trust and feeling heard, not by raw capability (De Freitas et al., 2025) — the empirical basis for this book's fiduciary stance.
@@ -827,6 +827,7 @@ Selected; the consolidated reading list is in Appendix C.
 - De Freitas, J., Uğuralp, A. K., Uğuralp, Z. & Puntoni, S., "AI Companions Reduce Loneliness," *Journal of Consumer Research*, 2025 (arXiv:2407.19096). <https://arxiv.org/abs/2407.19096>
 - "INTIMA: A Benchmark for Human-AI Companionship Behavior," arXiv:2508.09998, 2025. <https://arxiv.org/pdf/2508.09998>
 - "Harmful Traits of AI Companions," arXiv:2511.14972, 2025.
+- Sumida, R., Inoue, K. & Kawahara, T., "MemUse: Moving Memory Evaluation from Direct QA to Natural Integration in Long-Term Human-AI Conversation," arXiv:2608.24189, 2026. <https://arxiv.org/abs/2608.24189>
 - Liu et al., "Lost in the Middle," 2023 (and follow-ups).
 - Sherry Turkle, *Alone Together*, 2011.
 - Skjuve et al., Replika user studies, 2021–2023.
