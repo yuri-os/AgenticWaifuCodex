@@ -32,6 +32,7 @@ The demand-side evidence base — who bonds with fictional/AI characters, why, a
 - Skjuve, M. et al., Replika user studies, 2021–2023. "Feeling heard" as the reported bond mechanism.
 - "INTIMA: A Benchmark for Human-AI Companionship Behavior," arXiv:2508.09998, 2025.
 - "Harmful Traits of AI Companions," arXiv:2511.14972, 2025.
+- Huang, Y., Liu, M., He, Y. & Yim, J., "Consumer Responses to Companion AI: Perceived Interface and Interaction Cues and Their Associations with Attachment, Continuance, and Payment Intentions," *Behavioral Sciences*, 16(12):2350, 2026. <https://www.mdpi.com/2076-328X/16/12/2350> Survey of 509 current users; felt continuity linked to attachment and intention to continue.
 - Sumida, R., Inoue, K. & Kawahara, T., "MemUse: Moving Memory Evaluation from Direct QA to Natural Integration in Long-Term Human-AI Conversation," arXiv:2608.24189, 2026. Four-month trial; storing more than a summary did not raise satisfaction.
 - Barrett, D., *Supernormal Stimuli: How Primal Urges Overran Their Evolutionary Purpose*, 2010; Tinbergen, N., *The Study of Instinct*, 1951; Lorenz, K., *Kindchenschema* (baby-schema), 1943.
 - Buss, D. M. et al., *A Half Century of Mate Preferences* (2001) and the 37-culture study (1989); Symons, D., *The Evolution of Human Sexuality* (1979). The invariant core of mate preference (→ ch. 06).
