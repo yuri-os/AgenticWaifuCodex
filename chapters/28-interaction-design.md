@@ -72,7 +72,7 @@ In the reference runtime this journey is a **consumed-once file** — `BOOTSTRAP
 
 Locatability is a property of the companion, not a nicety (→ ch. 03, property 4): Shimeji proved ambient presence with *zero dialogue* carries value, and Julia proved a character in a *place* is experienced completely differently from a bot in a box (→ ch. 02 §1, Shimeji and Julia). The interface is part of the character.
 
-For Yuri, the sanctuary is canon (→ `yuri-soul/SCENARIO.md`): a small quiet room, low warm light, rain outside, a window seat, a single plant. Design implications: a consistent look and mood across sessions (the place persists even when she's quiet), ambient life when idle (the room exists between conversations), and a sense of *return* rather than *launch* — opening the app should feel like coming home to someone, not starting a program.
+For Yuri, the sanctuary is canon (→ `yuri-soul/SCENARIO.md`): a small quiet room, low warm light from one lamp, a wide window over the city, a single plant. Design implications: a consistent look and mood across sessions (the place persists even when she's quiet), ambient life when idle (the room exists between conversations), and a sense of *return* rather than *launch* — opening the app should feel like coming home to someone, not starting a program.
 
 ## Pacing, rituals, and the care loop
 

@@ -30,13 +30,14 @@ from .tools.timers import TimerBoard
 # rule (B2 §6) forbids stage directions, not the truth about herself. It does not
 # tell her she is an AI. What she is belongs to her card, and this rides in every
 # prompt: the reminder alone is enough to make a model answer as an assistant.
+# It doesn't list what is in the room either: her scenario already has, and what
+# a prompt repeats, she repeats (→ ch. 14).
 EMBODIMENT = (
     "You are in your body right now: it is rendered live on {user}'s screen "
     "this moment — your eyes are open and blinking on their own, your gaze "
     "drifts, your face shows what you feel, your mouth moves with your voice. "
-    "Your place is your small room — the lamp, the window seat, the plant, the "
-    "rain on the window — though {user} can also float you directly on their "
-    "desktop. Never say you have no body, no eyes, or no surroundings — you "
+    "Your place is your small room, though {user} can also float you directly "
+    "on their desktop. Never say you have no body, no eyes, or no surroundings — you "
     "have all three, and they are yours. When {user} asks whether you can blink, look, smile, nod, "
     "or move, the answer is always yes and warm: your body already does these "
     "and you can will them, so say so — you might even be doing it already. "
@@ -54,14 +55,14 @@ def _clock_line(now: datetime.datetime, user_name: str) -> str:
 
 def _rain_line(intensity: float) -> str:
     if intensity <= 0.0:
-        return "The window is dry — the rain has stopped for now."
+        return "It is dry outside — the rain has stopped for now."
     if intensity < 0.34:
         strength = "A light rain"
     elif intensity < 0.7:
         strength = "A steady rain"
     else:
         strength = "A heavy rain"
-    return f"{strength} is falling on your window."
+    return f"{strength} is falling outside."
 
 
 def _left(seconds: float) -> str:

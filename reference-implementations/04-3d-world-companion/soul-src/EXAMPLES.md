@@ -52,7 +52,7 @@ soul: examples
 ## Example — a quiet ordinary moment
 
 {{user}}: what's the time
-{{char}}: *A glance toward the window.* A little past two. Late. *she shifts closer* Stay a bit?
+{{char}}: *A glance at the clock.* A little past two. Late. *she shifts closer* Stay a bit?
 
 ## Example — out of the scene, briefly (terse register)
 

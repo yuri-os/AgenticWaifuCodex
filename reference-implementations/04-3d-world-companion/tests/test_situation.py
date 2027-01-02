@@ -56,13 +56,13 @@ def test_scene_state_follows_the_sticky_commands():
     c = VrmController()
     # nothing set yet → no weather or music status lines
     text = _render(clock, controller=c)
-    assert "is falling" not in text and "The window is dry" not in text
+    assert "is falling" not in text and "It is dry outside" not in text
     c.set_rain(0.6)
     assert "A steady rain is falling" in _render(clock, controller=c)
     c.set_rain(0.9)
     assert "A heavy rain is falling" in _render(clock, controller=c)
     c.set_rain(0.0)
-    assert "The window is dry" in _render(clock, controller=c)
+    assert "It is dry outside" in _render(clock, controller=c)
     c.music("play", track="night_piano")
     assert '"night_piano" ambience is playing' in _render(clock, controller=c)
     c.music("stop")
@@ -87,3 +87,10 @@ def test_timers_are_listed_with_time_left():
 
 def test_no_timers_no_timer_line():
     assert "Timers you have running" not in _render(VirtualClock())
+
+
+def test_the_block_does_not_list_her_room(clock):
+    """Her scenario names the window and the plant once; a second copy in every
+    prompt is what she ends up talking about (→ ch. 14)."""
+    text = EMBODIMENT.lower()
+    assert not any(w in text for w in ("rain", "window", "plant", "lamp"))

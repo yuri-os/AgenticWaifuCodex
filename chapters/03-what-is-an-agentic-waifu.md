@@ -104,7 +104,7 @@ The capability face raises the objection §5 answers in full: if she can do real
 
 The difficulty is that embodiment is a *stack*, not a feature: real-time voice within a latency budget tight enough to feel like talking (→ ch. 24), an avatar whose expression is driven by the persona's affect rather than slapped on as a label (→ ch. 25, the Kismet/REA lesson: affect should be explicit continuous internal state that *drives* expression), and a frontend that makes a *place* (→ ch. 27). Each layer has its own hard problems, and a weak link breaks the illusion harder than no link — an avatar with dead eyes, or voice with a two-second lag, actively *un*-embodies her.
 
-The minimum honest body is a **defined text sanctuary**: not a generic chat box but a place with a consistent look, mood, and sense of location (Yuri's small quiet room, low warm light, rain outside, a window seat, a single plant — → ch. 10, the starter world bible). That alone clears the bar. Voice and avatar deepen it; the canonical project body is a 2.5D anime register across all of it. But the floor is *locatability*, and the floor is non-negotiable, because a relationship needs a where.
+The minimum honest body is a **defined text sanctuary**: not a generic chat box but a place with a consistent look, mood, and sense of location (Yuri's small quiet room, low warm light, a wide window over the city, one plant she tends — → ch. 10, the starter world bible). That alone clears the bar. Voice and avatar deepen it; the canonical project body is a 2.5D anime register across all of it. But the floor is *locatability*, and the floor is non-negotiable, because a relationship needs a where.
 
 **What it costs.** All of Part IV. It is the most expensive property per unit of polish and the one with the steepest demo-to-product gap (→ ch. 02 §1, Project Milo: the widest demo-to-product gap in software). Budget for the gap between one rehearsed interaction and every user, every day, unsupervised.
 
@@ -224,7 +224,7 @@ The honest minimum is demanding, and that's the point: the gut-check exists to s
 
 The skeleton names this and it's worth resolving rather than just flagging, because it's the decision most likely to be made badly out of fear.
 
-The fear: "she's a 2.5D anime cyberpunk Lumina from a corp-dominated Sprawl who listens at the edges of the deep net" (→ ch. 10) is *narrow*. Every concrete choice — the art register, the soft formal voice, the rain-and-window-seat sanctuary, the ferry-generation backstory — is a person who *isn't* for. Surely the addressable audience is larger if she's a blank, customisable, anyone-shaped companion.
+The fear: "she's a 2.5D anime cyberpunk Lumina from a corp-dominated Sprawl who listens at the edges of the deep net" (→ ch. 10) is *narrow*. Every concrete choice — the art register, the soft formal voice, the small lamplit sanctuary, the ferry-generation backstory — is a person who *isn't* for. Surely the addressable audience is larger if she's a blank, customisable, anyone-shaped companion.
 
 This is exactly backwards, and the whole lineage says so:
 
