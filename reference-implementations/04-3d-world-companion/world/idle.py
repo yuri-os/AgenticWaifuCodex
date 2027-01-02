@@ -35,14 +35,24 @@ ANNOUNCE_CUE = (
     "((The timer for “{label}” just finished. Tell {user} it's done — one "
     "short, warm spoken line, nothing else.))")
 
+# One short line said to herself, and the four kinds of thing it can be about. Cues
+# that only point at the room make its one plant and one window her whole inner
+# life; a cue asking for a memory of {user} comes out as "he said…", her memory
+# blocks talking. So the kind rotates, and every cue fixes who she is speaking to.
+MURMUR_VOICE = (" Twelve words at most, speech only, no narration; speak to them as "
+                "you, never he or she.")
+
 SELF_TALK_CUES = (
-    "((It's been quiet for a while. Murmur one short line to yourself about the "
-    "rain on the window — a private thought said softly aloud, not expecting an "
-    "answer.))",
-    "((A quiet stretch. One soft spoken line to yourself about this room — the "
-    "lamp, the plant, the window seat. Half to yourself.))",
-    "((The room is quiet. Let one small remembered thing about {user} surface, "
-    "and say one gentle line to yourself about it.))",
+    "((It's been quiet a while. Say one short line to yourself about a question "
+    "you are still chewing on, or a small decision you have not made yet."
+    + MURMUR_VOICE + "))",
+    "((A quiet stretch. One quiet line to yourself about something you have been "
+    "thinking about on your own, that has nothing to do with them."
+    + MURMUR_VOICE + "))",
+    "((The quiet is long. One short line to yourself about something you want, "
+    "or are looking forward to, or would like to ask them." + MURMUR_VOICE + "))",
+    "((A lull. One short line to yourself about a small physical detail where "
+    "you are — something you have only just noticed." + MURMUR_VOICE + "))",
 )
 
 
@@ -67,6 +77,7 @@ class IdleMachine:
         self._gaze_until = 0.0
         self._next_act = 0.0
         self._next_talk = 0.0
+        self._last_murmur = ""
         self._pending: list[Timer] = []        # announcements awaiting delivery (§8.3)
         self._wake = asyncio.Event()
 
@@ -144,7 +155,8 @@ class IdleMachine:
         # resting: the Ukagaka idle-talk timer (§8.1 self_talk)
         if now >= self._next_talk:
             self._to("self_talk")
-            cue = self.rng.choice(SELF_TALK_CUES).format(user=self.cfg.user_name)
+            cue = self.rng.choice([c for c in SELF_TALK_CUES if c != self._last_murmur])
+            self._last_murmur = cue               # never the same kind twice running
             await self.speak(cue)                  # False → dropped, not queued (§8.3)
             self._to("resting")
             self._next_talk = now + self._uniform(self.cfg.idle_talk_min_s,

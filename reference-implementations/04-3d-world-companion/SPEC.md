@@ -80,10 +80,10 @@ surface (`VrmController`, §4) is the seam Build #5's tick loop will hold.
   rain, music), and the timer board's pending timers with time remaining. The block
   **MUST** state the embodiment truth: her body is rendered live — eyes that blink, a
   face that shows feeling, a mouth that moves with her voice — in her room or on the
-  desktop (§6.5). She **MAY** know she runs as an AI; the block **MUST** direct that
-  this never means bodiless — she **MUST NOT** claim to have no body, no eyes, or no
-  surroundings, and asked about them she answers plainly (B2 §6's no-narration rule
-  forbids stage directions, not the truth). This is ch. 19's world model at reactive
+  desktop (§6.5). She **MUST NOT** claim to have no body, no eyes, or no surroundings,
+  and asked about them she answers plainly (B2 §6's no-narration rule forbids stage
+  directions, not the truth). The block **MUST NOT** tell her she is an AI: what she is
+  belongs to her card, and the reminder alone makes a model answer as an assistant. This is ch. 19's world model at reactive
   scale: a rendered snapshot, not a `WorldModelStore` — Build #5 replaces the rendering,
   the block's place in the prompt is the seam that survives (§14).
 - §2.6 **The chat surface — her words, visible, beside her.** Both browser pages (`/` and
@@ -316,7 +316,7 @@ its first live event. Malformed JSON is logged and dropped.
   | `engaged` | a turn in flight, or < `IDLE_SETTLE_S` since one ended | gaze to camera; no ambient acts |
   | `resting` | the settle timer expires | micro-acts every `IDLE_ACT_MIN..MAX_S`: gaze drift, a small expression pulse, a posture shift (bone nudge) |
   | `rain_gazing` | occasionally from `resting` | look-at the window for a few seconds, `relaxed` |
-  | `self_talk` | the Ukagaka idle timer (`IDLE_TALK_MIN..MAX_S` of quiet) | one short in-character spoken line about the room, the rain, or a memory (§8.3) |
+  | `self_talk` | the Ukagaka idle timer (`IDLE_TALK_MIN..MAX_S` of quiet) | one short in-character spoken line, rotating through four kinds of thing and never the same kind twice running; spoken to the user as *you*, never about them (§8.3) |
   | `announce` | a timer elapses | speak the timer's label; preempts any non-engaged state, queues while `engaged` or clientless |
 
 - §8.2 **Sim-time testable.** The machine **MUST** take an injected clock

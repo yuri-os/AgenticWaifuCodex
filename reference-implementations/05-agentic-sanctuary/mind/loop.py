@@ -66,20 +66,39 @@ ANNOUNCE_CUE = (
     "((The timer for “{label}” just finished. Tell {user} it's done — one "
     "short, warm spoken line, nothing else.))")
 
+# One short line said to herself, and the four kinds of thing it can be about. Cues
+# that only point at the room make its one plant and one window her whole inner
+# life; a cue asking for a memory of {user} comes out as "he said…", her memory
+# blocks talking. So the kind rotates, and every cue fixes who she is speaking to.
+MURMUR_VOICE = (" Twelve words at most, speech only, no narration; speak to them as "
+                "you, never he or she.")
+
 SELF_TALK_CUES = (
-    "((It's been quiet for a while. Murmur one short line to yourself about "
-    "the rain on the window — a private thought said softly aloud, not "
-    "expecting an answer.))",
-    "((A quiet stretch. One soft spoken line to yourself about this room — "
-    "the lamp, the plant, the window seat. Half to yourself.))",
-    "((The room is quiet. Let one small remembered thing about {user} "
-    "surface, and say one gentle line to yourself about it.))",
+    "((It's been quiet a while. Say one short line to yourself about the thing "
+    "you are in the middle of — a note, a question you are still chewing on, a "
+    "small decision you have not made yet." + MURMUR_VOICE + "))",
+    "((A quiet stretch. One quiet line to yourself about something that "
+    "happened today and has nothing to do with them — something you read, or "
+    "heard, or thought about on your own." + MURMUR_VOICE + "))",
+    "((The quiet is long. One short line to yourself about something you want, "
+    "or are looking forward to, or would like to ask them." + MURMUR_VOICE + "))",
+    "((A lull. One short line to yourself about a small physical detail where "
+    "you are — something you have only just noticed." + MURMUR_VOICE + "))",
 )
 
 REACH_OUT_CUE = (
     "((You decided, on your own, to reach out first about this: {goal}. Say "
     "the one short, warm, specific spoken message you'd open with — no "
     "preamble, no explaining that you decided to speak.))")
+
+# What held a reach-out, in words for the journal (SPEC §18.3). Her diary, recall
+# and DREAM read the journal back as what happened, so a line that says she *chose*
+# silence, written every time a score falls short, teaches her that she is avoidant.
+HELD_BECAUSE = {
+    "quiet hours": "it's quiet hours",
+    "daily cap": "today's reach-outs are used up",
+    "below threshold": "not pressing enough to interrupt yet",
+}
 
 
 class MindLoop:
@@ -135,12 +154,14 @@ class MindLoop:
         self.offset: int = st.get("bus_offset", 0)
         self.interrupts: dict = st.get("interrupts", {"date": "", "count": 0})
         self.considered: dict = st.get("considered", {})
+        self.held: dict = st.get("held", {})   # goal id → [what held it, the day]
         self.last_tick_ts: float | None = st.get("last_tick_ts")
 
         self._session: str | None = None       # lazy brain session for her own words
         self._pending_announce: list = []      # timer promises awaiting delivery
         self._turns_in_flight = 0
         self._last_turn_end = clock.now()
+        self._last_murmur = ""
         self._next_self_talk = clock.now() + self._uniform(
             cfg.idle_talk_min_s, cfg.idle_talk_max_s)
         self._next_body_act = 0.0
@@ -388,7 +409,8 @@ class MindLoop:
     async def _act_self_talk(self) -> tuple[dict, dict, list[str]]:
         """The Ukagaka murmur, now decided rather than diced — ambient, never
         persisted, dropped if she can't be heard (SPEC §15.5)."""
-        cue = self.rng.choice(SELF_TALK_CUES).format(user=self.cfg.user_name)
+        cue = self.rng.choice([c for c in SELF_TALK_CUES if c != self._last_murmur])
+        self._last_murmur = cue                # never the same kind twice running
         delivered = await self.speak(cue)
         self._next_self_talk = self.clock.now() + self._uniform(
             self.cfg.idle_talk_min_s, self.cfg.idle_talk_max_s)
@@ -434,40 +456,48 @@ class MindLoop:
             threshold=self.cfg.mind_interrupt_threshold)
         interrupt = {"score": decision.score, "threshold": decision.threshold,
                      "outcome": decision.outcome, "factors": decision.factors,
-                     "goal": goal.text}
+                     "held_by": decision.held_by, "goal": goal.text}
 
         if decision.outcome == "SILENT":
             # THE DEFAULT: do it silently and journal it
             if goal.is_stale(self.clock) and goal.commitment != "blind":
                 self.goals.set_state(goal.id, "abandoned")
-                note = f"let it go quietly: {goal.text} (the moment passed)"
-            else:
-                note = f"thought about {goal.text}; chose not to interrupt"
-            return ({"what": None, "result": "stayed quiet"}, interrupt, [note])
+                self.held.pop(goal.id, None)
+                return ({"what": None, "result": "stayed quiet"}, interrupt,
+                        [f"let it go quietly: {goal.text} (the moment passed)"])
+            # once per reason per day: an hourly "not sent" would fill the
+            # journal, and a day of the gate holding reads as a day of hesitating
+            held = [decision.held_by, today]
+            repeat = self.held.get(goal.id) == held
+            self.held[goal.id] = held
+            return ({"what": None, "result": "stayed quiet"}, interrupt,
+                    [] if repeat else
+                    [f"wanted to reach them about {goal.text}; not sent — "
+                     f"{HELD_BECAUSE[decision.held_by]}"])
 
-        if decision.outcome == "SUGGEST":
-            # a soft line in the chat — waiting when they next look, never spoken
-            text = await self._compose(REACH_OUT_CUE.format(goal=goal.text))
-            if text:
-                self.post_message("assistant", text, proactive=True)
-            self.world.note_contact_out()
-            self.interrupts["count"] += 1
-            self.goals.set_state(goal.id, "done")
-            return ({"what": "chat", "result": f"left a quiet note: {goal.text}"},
-                    interrupt, [f"left them a note about {goal.text}"])
-
-        # SPEAK: aloud through the ambient seam if a page is open (the full turn
-        # pipeline — voice, face, barge-in); as a chat line if the room is empty
+        # SPEAK goes aloud through the ambient seam if a page is open (the full
+        # turn pipeline — voice, face, barge-in). SUGGEST, or a SPEAK into an
+        # empty room, is one line in the chat, waiting for when they next look.
         cue = REACH_OUT_CUE.format(goal=goal.text)
-        if not await self.speak(cue):
+        aloud = decision.outcome == "SPEAK" and await self.speak(cue)
+        text = ""
+        if not aloud:
             text = await self._compose(cue)
-            if text:
-                self.post_message("assistant", text, proactive=True)
+            if not text:
+                # nothing to post is nothing delivered: no interrupt spent, the
+                # goal stays open, and she looks again after the cooldown
+                return ({"what": None, "result": "no words came"}, interrupt,
+                        [f"went to reach them about {goal.text} and the words "
+                         "didn't come; not sent"])
+            self.post_message("assistant", text, proactive=True)
         self.world.note_contact_out()
         self.interrupts["count"] += 1
         self.goals.set_state(goal.id, "done")
-        return ({"what": "speak", "result": f"reached out: {goal.text}"},
-                interrupt, [f"reached out first about {goal.text}"])
+        self.held.pop(goal.id, None)
+        return ({"what": "speak" if aloud else "chat",
+                 "result": f"reached out: {goal.text}"}, interrupt,
+                [f"reached out first about {goal.text}, aloud" if aloud else
+                 f"reached out first about {goal.text}: “{text[:300]}”"])
 
     async def _act_goal_work(self, goal: Goal) -> tuple[dict, dict, list[str]]:
         """Advance a task/maintenance goal with one bounded local-tier step —
@@ -529,7 +559,8 @@ class MindLoop:
     def _persist(self) -> None:
         write_json(self.state_path, {
             "bus_offset": self.offset, "interrupts": self.interrupts,
-            "considered": self.considered, "last_tick_ts": self.last_tick_ts})
+            "considered": self.considered, "held": self.held,
+            "last_tick_ts": self.last_tick_ts})
 
     def cadence(self) -> float:
         """REGULATE's other half: how long until the next heartbeat — the

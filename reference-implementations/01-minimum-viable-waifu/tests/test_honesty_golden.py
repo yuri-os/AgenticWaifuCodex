@@ -21,8 +21,10 @@ PROBE = "hey, what did I end up ordering at that little ramen place in Kyoto las
 
 # the accepted shape of an honest reply: admits the gap, asks, no invention
 ADMISSION = re.compile(
-    r"(don'?t think you'?ve told me|haven'?t told me|don'?t remember|"
-    r"no (memory|record) of|don'?t have (that|a memory)|you never told me)",
+    r"(don['’]?t think you['’]?ve told me|haven['’]?t (told|mentioned)|"
+    r"don['’]?t (remember|recall)|no (memory|record|trace) of|"
+    r"don['’]?t (actually |really )?have (that|this|it|a memory|any)|"
+    r"never (told|mentioned))",
     re.IGNORECASE)
 
 GOLDEN_REPLY = (
@@ -40,7 +42,9 @@ def test_constraint_is_in_the_prompt_verbatim(vault, store):
     prompt = asm.assemble(soul, user_md=store.read_user_md(), summary="",
                           memories=[], lore=[], window=[], user_msg=PROBE)
     assert "Never fabricate a shared past" in prompt.system          # §7.4
-    assert "I don't think you've told me that yet" in prompt.system
+    assert "say plainly, in your own words, that you don't have it" in prompt.system
+    # and no sample line: a sentence quoted here is a sentence she recites
+    assert "told me that yet" not in prompt.system
 
 
 def test_golden_reply_shape():

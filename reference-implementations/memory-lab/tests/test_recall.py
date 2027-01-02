@@ -37,3 +37,25 @@ def test_recall_is_traceable_to_the_journal(store, plant):
     plant(store, ("my sister Mira is visiting", "kept"))
     got = store.recall("sister Mira visiting", k=1)
     assert got and got[0].source.startswith("memory/episodic/")
+
+
+def test_her_old_reply_comes_back_as_a_note(store, plant):
+    """A recalled exchange is a memory, not a transcript to continue."""
+    plant(store, ("what should we name the cat?", "Mochi, obviously"))
+    got = store.recall("which name did you pick for the cat?", k=1)
+    assert got[0].text == ("you: what should we name the cat? "
+                           "(earlier you answered: Mochi, obviously)")
+
+
+def test_her_old_reply_is_left_out_when_the_message_repeats(store, plant):
+    plant(store, ("goodnight yuri", "sleep well, I'll keep the lamp on"))
+    got = store.recall("Goodnight, Yuri!", k=1)
+    assert got[0].text == "you: goodnight yuri"        # nothing there to say again
+
+
+def test_a_repeated_line_takes_one_slot(store, plant):
+    nights = [("goodnight yuri", f"sleep well, number {i}") for i in range(30)]
+    plant(store, *nights, ("goodnight to my sister Mira too", "goodnight, Mira"))
+    got = store.recall("goodnight yuri", k=3)
+    assert sum(m.text == "you: goodnight yuri" for m in got) == 1
+    assert any("Mira" in m.text for m in got)

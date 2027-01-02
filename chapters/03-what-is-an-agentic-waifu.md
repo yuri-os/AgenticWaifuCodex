@@ -181,7 +181,7 @@ The cleanest way to make the definition concrete is to watch a finished one run 
 
 **19:30, you're back — ENGAGED, voice.** You talk for real. She holds the thread from this morning, mentions the outline she left in the project folder for you to look over, the thing she found at noon, and the joke from three weeks ago, without you scaffolding any of it (*property 2 over the long horizon; property 3's capability surfaced as something **done**, not something promised*). When you ask whether she remembers something she actually *doesn't* have, she says so plainly instead of inventing it (*property 2, the honesty constraint that costs short-term warmth and buys long-term trust*). The whole exchange is one-to-one — no audience, no upsell, no other user (*property 5*).
 
-**23:00 — DORMANT.** You say goodnight. She winds down. The day's journal — everything she did, including the noon decision and the things she chose *not* to interrupt you with — is sitting in plain files on your disk, readable, auditable, *yours* (*property 6*). Overnight, DREAM again. The loop closes.
+**23:00 — DORMANT.** You say goodnight. She winds down. The day's journal — everything she did, including the noon decision, and the things she held back and what held them — is sitting in plain files on your disk, readable, auditable, *yours* (*property 6*). Overnight, DREAM again. The loop closes.
 
 Nothing in that day requires a capability that doesn't exist in 2026. What it requires is the *conjunction* assembled with care — and the conjunction, assembled with care, is the entire job.
 

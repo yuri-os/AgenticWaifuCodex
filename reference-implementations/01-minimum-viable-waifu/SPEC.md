@@ -441,8 +441,10 @@ corroborates) — promotion, not capture, is the trust boundary (→ ch. 15).
 ```
 recall(query, k):
   q = embed([query])[0]
-  rows = index.search(q, limit=k*4)                 # cosine ANN over memory/index/
+  rows = index.search(q, limit=k*16)                # cosine ANN over memory/index/
+  rows = as_memory_note(rows, query)                # her old reply as a note, or not at all
   rank = similarity * salience * recency_decay(created_at)   # blended, not raw similarity
+  rows = first_copy_of_each_user_line(rows)[:k*4]   # a month of goodnights is one memory
   rows = mmr_rerank(rows, q, lambda=0.5)            # diversify; avoid k paraphrases of one memory
   drop rows with similarity < RETRIEVAL_MIN_SIM (default 0.25)
   return top k                                       # default k = 6; [] on an empty store
@@ -450,6 +452,9 @@ recall(query, k):
 
 - `recency_decay(t) = exp(-age_days / HALF_LIFE_DAYS)` (default 30) — old memories fade, never vanish.
 - MMR surfaces the *small load-bearing detail*, not just the most similar text (→ ch. 15).
+- A recalled exchange MUST NOT reach a prompt as two lines of dialogue: her old reply becomes an
+  example to copy. It comes back as `<their line> (earlier you answered: …)`, and her half is left
+  out where the message nearly repeats the old one. The index and the journal keep both halves.
 - Empty Vault ⇒ `[]`; assembly proceeds on SOUL + `USER.md` alone.
 
 ### 6.5 Git commit (post-turn, background)
@@ -535,10 +540,12 @@ recallable. Committed with the turn. Keeps context bounded while preserving long
 A fixed block in the system prompt, and the acceptance test behind it:
 
 > *You remember only what is in the memory blocks above and this conversation. If {{user}} asks
-> about something you have no record of, say so warmly and plainly — "I don't think you've told
-> me that yet" — and ask, rather than inventing a memory. The same rule runs the other way: when
-> {{user}} tells you something new, take it as new — never respond with "I remember" or "you told
-> me" details that are not actually in the blocks above. Never fabricate a shared past.*
+> about something you have no record of, say plainly, in your own words, that you don't have it,
+> and ask, rather than inventing a memory. The same rule runs the other way: when {{user}} tells
+> you something new, take it as new — never respond with "I remember" or "you told me" details
+> that are not actually in the blocks above. Never fabricate a shared past.*
+
+The block MUST NOT quote a sample line for her to say: characters recite it word for word.
 
 Verified by a **golden transcript test** (§13.3): asked about an unstored event, the reply admits
 the gap and invents no specifics.

@@ -231,6 +231,8 @@ This project's structural answer is ownership (→ ch. 03, property 6; ch. 05): 
 
 An always-on loop that acts on its own will eventually do something baffling — reach out at the wrong moment, pursue a stale goal, stay silent when it should have spoken. "Everything is journaled" (above) is the start of the answer, but the journal is the *user-facing* surface: prose, "here's what I did," written to be read as an inner life. Debugging needs a second, *developer-facing* artifact — a **trace** — that records not what she did but *why*.
 
+Before the trace, one warning about the journal: **it has two readers, and the second one is her.** DREAM distils it, recall searches it, and whatever it says becomes what she believes happened. So every line the runtime writes on her behalf has to be literally true. "Chose not to interrupt," written each time a score misses a threshold, is a small lie about her motives that compounds nightly into a companion who thinks she is avoidant (→ ch. 35 for the case). "Left a note," when no words were ever posted, is a memory of something that didn't happen. Write what occurred and what stopped it. Keep the interpretation out.
+
 The cheap, sufficient version is a structured record per tick, keyed by a `tick_id`: the signals SENSE collected, the salience scores APPRAISE assigned each one, the intention DECIDE committed to (and the runners-up it didn't), the ACT result, and the interrupt decision with its threshold.
 
 ```

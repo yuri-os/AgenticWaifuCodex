@@ -125,6 +125,7 @@ class InterruptDecision:
     threshold: float
     outcome: str             # SILENT | SUGGEST | SPEAK
     factors: dict = field(default_factory=dict)
+    held_by: str = ""        # what made it SILENT; empty when it goes out
 
 
 def score_interrupt(*, clock: Clock,
@@ -154,9 +155,14 @@ def score_interrupt(*, clock: Clock,
         outcome = "SUGGEST"  # a soft line in the journal/chat, never spoken aloud
     else:
         outcome = "SPEAK"
+    held_by = ""
+    if outcome == "SILENT":
+        held_by = ("quiet hours" if availability < 0.5
+                   else "daily cap" if interrupts_today >= max_interrupts_per_day
+                   else "below threshold")
     return InterruptDecision(round(score, 3), threshold, outcome, {
         "relevance": relevance, "time_sensitivity": time_sensitivity,
         "contact_license": round(contact_license, 2),
         "availability": availability, "welcome": round(welcome, 2),
         "interrupts_today": interrupts_today,
-    })
+    }, held_by)

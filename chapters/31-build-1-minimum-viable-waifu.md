@@ -147,7 +147,7 @@ Ordering is load-bearing: identity and the partner model sit near the top where 
 
 Two subtleties that are easy to get wrong and are commented in the file:
 
-- **The honesty constraint** is fixed text, not a suggestion — she is told to say *"I don't think you've told me that yet"* rather than confabulate, and told symmetrically not to fake recognition of something new. This is property 2 (→ ch. 03) rendered as a prompt block, and it is pinned by a golden-transcript test.
+- **The honesty constraint** is fixed text, not a suggestion — she is told to say plainly, *in her own words*, that she doesn't have it rather than confabulate, and told symmetrically not to fake recognition of something new. This is property 2 (→ ch. 03) rendered as a prompt block, and it is pinned by a golden-transcript test. **It deliberately gives no example sentence.** It used to quote one, *"I don't think you've told me that yet,"* and when YuriOS checked four different characters against a live model, three of them said exactly that. A line quoted in a rule isn't an illustration to the model; it's a script, and it makes every character you own speak with the same mouth. Say what to admit and let her find the words. Sample lines belong in `EXAMPLES.md`, where they're hers.
 - **Hard limits go *after* the history, not in the system prompt.** V2/V3 cards put `post_history_instructions` last, because a model attends most to the final thing it reads before replying. The Messages API folds detached system messages back to the top — which would defeat the point — so the build *fuses* the hard limits onto the final user message. Small trick, real consequence.
 
 `assemble()` returns an `AssembledPrompt` carrying the message array *and* a `template_version` and the overflow accounting (`dropped_memories`, `dropped_lore`). The version string is stamped onto every corpus record, so when you later train on this data you know exactly which prompt layout produced each reply.
@@ -177,15 +177,17 @@ This Protocol is the extension seam for the whole rest of the ladder: Build #5 w
 **`recall()`** (the read path, on the hot path) is where the retrieval quality lives, and it is deliberately *not* raw cosine similarity:
 
 ```python
-rows = self.index.search(q, limit=k * 4)                 # over-fetch
+rows = self.index.search(q, limit=k * 16)                # over-fetch
 rows = [r for r in rows if r.similarity >= self.retrieval_min_sim]   # floor
 rows = [r for r in rows if not suppressed_by_a_tombstone(r)]         # forget covenant
+rows = [self._as_memory_note(r, query) for r in rows]                # a note, not a script
 rows.sort(key=lambda r: r.similarity * r.salience
           * self._recency(r.created_at, now), reverse=True)          # blended rank
+rows = one_copy_of_each_thing_they_said(rows)[:k * 4]                # thirty goodnights are one
 rows = self._mmr(rows, k)                                            # diversify
 ```
 
-Three ideas do the real work. **Blended rank** multiplies similarity by *salience* (summaries carry more weight than raw turns) and by an exponential **recency decay** (`exp(-age_days / half_life)` — old memories fade, never vanish). **MMR** (Maximal Marginal Relevance) then diversifies the final set, so recall surfaces the small load-bearing detail instead of *k* paraphrases of the same memory (→ ch. 15). And the **tombstone filter** enforces the forget covenant on every read.
+Four ideas do the real work. **Blended rank** multiplies similarity by *salience* (summaries carry more weight than raw turns) and by an exponential **recency decay** (`exp(-age_days / half_life)` — old memories fade, never vanish). **MMR** (Maximal Marginal Relevance) then diversifies the final set, so recall surfaces the small load-bearing detail instead of *k* paraphrases of the same memory (→ ch. 15). The **tombstone filter** enforces the forget covenant on every read. And **`_as_memory_note`** stops her repeating herself: the index stores both halves of an exchange, but her old reply reaches the prompt only as a past-tense note, "(earlier you answered: …)", and not at all when your message nearly repeats the old one (→ ch. 15, "Her own words, coming back").
 
 **`forget()`** is that covenant (§6.7, → ch. 15): it does *not* delete. It removes the matching line from the working `USER.md`/`facts.md`, appends a tombstone to `forgotten.md`, and commits. The old value survives in `git log` for auditability, but it is suppressed from every future prompt and every future recall. Supersede, not erase.
 

@@ -171,7 +171,10 @@ machine as the caller of every host surface.
   timers now arrive as `timer` signals; an announcement is a promise and **MUST**
   queue until deliverable, B4 §8.3's rule kept verbatim). The **self-talk murmur**
   survives as a decided impulse: only in IDLE, only with the user present, only after
-  the configured quiet window — and dropped, never queued, when nobody can hear. The
+  the configured quiet window — and dropped, never queued, when nobody can hear. Its
+  cue rotates through four kinds of thing (what she is in the middle of, something of
+  her own from today, something she wants, a small physical detail), **MUST NOT** be
+  the same kind twice running, and speaks to the user as *you*, never about them. The
   **body reflexes** (gaze drift, expression pulse, posture, rain-gazing at the scene's
   canonical window target) survive as REGULATE-owned reflexes: no model, no journal,
   seeded RNG, silent while engaged, while the room is empty, and in DORMANT/DREAM.
@@ -237,12 +240,17 @@ collapsing them is precisely Clippy.
   outright. Both dials are the **user's** (§25) — you cannot tune the dial against
   someone who holds it.
 - §18.3 **Outcomes, ascending imposition:** **SILENT** — the default: do it quietly
-  and journal it (a stale non-blind goal is let go with a journal line; the journal,
-  not notifications, carries the value); **SUGGEST** — one composed line posted to the
+  and journal what held it (a stale non-blind goal is let go with a journal line; the
+  journal, not notifications, carries the value); **SUGGEST** — one composed line posted to the
   chat, waiting for the user's next glance, never spoken aloud; **SPEAK** — aloud
   through the ambient seam if a page is open (full turn pipeline, barge-in-able), as a
   `proactive` chat line if the room is empty. Every delivery **MUST** bump the daily
-  count, note the contact in the world model, and close the goal.
+  count, note the contact in the world model, and close the goal. A compose that comes
+  back empty is not a delivery: no interrupt is spent and the goal stays open.
+  **The journal line says what happened**, because DREAM and recall read it back as
+  her past. A delivery's line carries her words, or that she said it aloud; a held
+  reach-out's line **MUST** name what held it (quiet hours, the daily cap, below
+  threshold), **MUST NOT** say she chose silence, and is written once per reason per day.
 
 ## §19 — The world model (the present tense)
 

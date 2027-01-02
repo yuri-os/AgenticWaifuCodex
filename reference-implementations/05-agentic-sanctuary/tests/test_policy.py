@@ -96,17 +96,20 @@ def _score(clock, **kw):
 def test_a_due_relevant_goal_speaks_in_daytime(clock):
     d = _score(clock)                                      # Monday 09:00
     assert d.outcome == "SPEAK" and d.score >= d.threshold
+    assert d.held_by == ""                                 # nothing held it
 
 
 def test_quiet_hours_are_a_gate_not_a_weight(clock):
     clock.advance(17 * 3600)                               # Tuesday 02:00
     d = _score(clock)
     assert d.outcome == "SILENT", "3am is silent no matter the score"
+    assert d.held_by == "quiet hours"
 
 
 def test_the_daily_cap_is_hard(clock):
     d = _score(clock, interrupts_today=3)
     assert d.score == 0.0 and d.outcome == "SILENT"
+    assert d.held_by == "daily cap"
 
 
 def test_low_time_sensitivity_stays_silent(clock):
@@ -114,6 +117,7 @@ def test_low_time_sensitivity_stays_silent(clock):
                last_contact_out=clock.now() - 3600)        # spoke an hour ago
     assert d.outcome == "SILENT"
     assert d.factors["contact_license"] < 0.1              # recent contact, no license
+    assert d.held_by == "below threshold"
 
 
 def test_the_factors_are_shown(clock):

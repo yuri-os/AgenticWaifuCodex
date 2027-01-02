@@ -111,6 +111,20 @@ score = w1·similarity + w2·recency + w3·salience  −  w4·over-recency-penal
 
 This is, almost exactly, the ACT-R activation equation (recency × frequency × contextual match, with a retrieval threshold) re-derived for companions (→ ch. 02 §1, ACT-R). The lesson worth internalising from that lineage: **decay and a "surface nothing" threshold are features, not bugs.** A companion that recalls everything with equal vividness forever is *less* humanlike and *less* useful than one whose memories fade and surface by activation.
 
+## Her own words, coming back
+
+Retrieval has a failure the ranking can't fix, because it happens when retrieval *works*. Store exchanges whole and recall them whole, and the best match for "goodnight" is the last time they said goodnight, complete with what she answered. Pasted into the prompt as two lines of dialogue, that isn't a memory. It's a worked example of how to reply to this exact message, and a small model follows it.
+
+YuriOS measured it on its own 9B model: when a message resembled an old one and the old exchange came back with her reply attached, **18 of 20 answers were near-copies of the earlier reply. With her half removed, none were.** From the chair it reads as a companion running out of things to say, and the instinct is to blame the model or raise the temperature. It was the memory system, doing its job.
+
+Removing her half everywhere overcorrects, though: then she can't remember what *she* suggested, and "what did you name the cat?" draws a blank. What YuriOS settled on is a rule about form:
+
+- **Recall her reply as a note, never as dialogue.** `you: what should we name the cat? (earlier you answered: Mochi, obviously)` tells her what she said without showing her a turn to continue.
+- **Leave it out when the message nearly repeats the old one.** Greetings, goodnights, "I'm home": the cases where the old answer is most tempting and least worth remembering.
+- **Count a repeated line once.** With her half gone, a month of goodnights is thirty copies of one sentence. Keep the best-ranked, and over-fetch so the copies don't use up the pool.
+
+The journal still holds every word of both halves. This is only about what shape a memory takes on its way into a prompt, and the general rule is worth carrying to every block you inject: **anything that looks like a transcript will be continued.**
+
 ## Hygiene over time: poisoning, conflict, and silent decay
 
 The schema above is correct on day one and rots by month three if nothing tends it. A memory store is not a database you fill; it's a garden, and three weeds grow in it. All three are *slow* — they don't fail a fresh test, they degrade invisibly — which is why they pair with the long-horizon drift dashboard (→ ch. 23, measuring the slope).
@@ -156,7 +170,7 @@ for m in store.recall("when does my sister arrive?", k=3):
 
 Each of this chapter's load-bearing ideas has a place you can watch it happen:
 
-- **Similarity is not enough** — `recall()` in `memory/store.py` is the blended-rank read path (floor → forget-filter → similarity × salience × recency → MMR). `scenarios.py` Scenario 2 shows the *floor* doing the honesty work: a query with no real match returns **nothing** rather than reaching for its top-k and confabulating.
+- **Similarity is not enough** — `recall()` in `memory/store.py` is the blended-rank read path (floor → forget-filter → her reply as a note → similarity × salience × recency → one copy of a line → MMR). `scenarios.py` Scenario 2 shows the *floor* doing the honesty work: a query with no real match returns **nothing** rather than reaching for its top-k and confabulating.
 - **Promotion, not capture** — the poisoning defense from "Hygiene over time" is the **quarantine** (`memory/partner.py`): a low-confidence fact waits for a *second, independent* corroboration before it's written to `USER.md`. `tutorial.py` step 4 walks a claim from quarantine to promotion. (An unscored claim fails *safe* to the quarantine — "didn't say how sure" means *be cautious*, never *be sure*.)
 - **Supersede, don't delete** — `forget()` removes a fact from the working files and every future recall but leaves a tombstone (and, in the full build, a `git log` trail). Scenario 3 shows "forget that" actually working.
 - **The index is a cache, not the truth** — `test_persistence.py` wipes the SQLite index and shows the memory survive, because the Markdown journal is authoritative and the index rebuilds from it.

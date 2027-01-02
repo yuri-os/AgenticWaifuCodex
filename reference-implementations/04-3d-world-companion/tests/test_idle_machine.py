@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from world.idle import WINDOW_TARGET, IdleMachine
+from world.idle import MURMUR_VOICE, SELF_TALK_CUES, WINDOW_TARGET, IdleMachine
 
 
 class ScriptRandom:
@@ -105,6 +105,26 @@ async def test_self_talk_speaks_through_the_ambient_seam(cfg, clock, controller,
     assert len(speaker.cues) == 1
     assert "((" in speaker.cues[0]          # a cue, not user text
     assert m.state == "resting" and "self_talk" in m.transitions
+
+
+async def test_murmurs_are_never_the_same_kind_twice_running(cfg, clock, controller,
+                                                             timers):
+    speaker = Speaker()
+    m = machine(cfg, clock, controller, timers, speaker)     # choice() takes the first
+    m.turn_ended()
+    clock.advance(cfg.idle_settle_s + 1)
+    await m.step()
+    for _ in range(4):
+        clock.advance(cfg.idle_talk_min_s + 1)
+        await m.step()
+    assert len(speaker.cues) == 4
+    assert all(a != b for a, b in zip(speaker.cues, speaker.cues[1:]))
+
+
+def test_every_murmur_cue_fixes_the_voice_and_none_names_the_room():
+    for cue in SELF_TALK_CUES:
+        assert MURMUR_VOICE in cue
+        assert not any(w in cue for w in ("rain", "lamp", "plant", "window"))
 
 
 async def test_self_talk_dropped_when_nobody_listens(cfg, clock, controller,

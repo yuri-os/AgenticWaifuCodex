@@ -27,14 +27,16 @@ from app.core.soul import LoreEntry, Soul, apply_macros
 from app.memory.store import Memory
 
 # bump whenever the assembly layout changes — stamped on every corpus record (§8.2)
-TEMPLATE_VERSION = "b1-assemble-v1"
+TEMPLATE_VERSION = "b1-assemble-v2"
 
-# §7.4 — the honesty constraint, fixed text, verified by the golden transcript test
+# §7.4 — the honesty constraint, fixed text, verified by the golden transcript test.
+# It says what to admit and never gives a sample line: a quoted sentence here is
+# a line she will recite, whoever she is.
 HONESTY = """\
 You remember only what is in the memory blocks above and this conversation. If \
-{{user}} asks about something you have no record of, say so warmly and plainly — \
-"I don't think you've told me that yet" — and ask, rather than inventing a \
-memory. The same rule runs the other way: when {{user}} tells you something new, \
+{{user}} asks about something you have no record of, say plainly, in your own \
+words, that you don't have it, and ask, rather than inventing a memory. The \
+same rule runs the other way: when {{user}} tells you something new, \
 take it as new — never respond with "I remember" or "you told me" details that \
 are not actually in the blocks above. Never fabricate a shared past."""
 

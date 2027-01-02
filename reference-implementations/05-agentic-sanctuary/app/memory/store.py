@@ -21,7 +21,7 @@ import logging
 import math
 import re
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Protocol
 
@@ -223,21 +223,65 @@ class FileMemoryStore:
             selected.append(best)
         return selected
 
+    @staticmethod
+    def _is_echo_risk(query: str, user_half: str) -> bool:
+        """Would showing her old reply make her give it again? True when `query`
+        nearly repeats what was said that time ("goodnight", "I'm home"). A real
+        question ("what did you name the cat?") is not, and keeps her answer."""
+        def words(text: str) -> list[str]:
+            return re.findall(r"[a-z0-9']+", text.lower())
+
+        said = user_half.partition(": ")[2] if ": " in user_half else user_half
+        qw, uw = words(query), words(said)
+        if not qw or not uw:
+            return False
+        if qw == uw:
+            return True
+        qs, us = set(qw), set(uw)
+        overlap = len(qs & us)
+        if len(qw) <= 5 and len(uw) <= 5 and overlap / max(len(qs), len(us)) >= 0.6:
+            return True
+        return overlap / len(qs | us) >= 0.75
+
+    def _as_memory_note(self, row: Chunk, query: str) -> Chunk:
+        """A recalled exchange as a memory, not a transcript (§6.4). Pasted back
+        as two lines of dialogue, her old reply is an example of how to answer,
+        and a small model copies it. So it returns as a past-tense note, and is
+        left out altogether where the message nearly repeats the old one."""
+        if row.kind != "turn":
+            return row
+        theirs, _, hers = row.text.partition(f"\n{self.char_name}: ")
+        hers = hers.strip()
+        if not hers or self._is_echo_risk(query, theirs):
+            return replace(row, text=theirs)
+        return replace(row, text=f"{theirs} (earlier you answered: {hers})")
+
     def recall(self, query: str, k: int = 6) -> list[Memory]:
         if self.index.count() == 0:
             return []   # empty Vault ⇒ []; assembly proceeds on SOUL + USER.md alone
         now = datetime.datetime.now(datetime.UTC)
         q = self.embedder.embed([query])[0]
-        rows = self.index.search(q, limit=k * 4)
+        # look well past k: without her half, a month of goodnights is one
+        # sentence, and the copies must not use up the pool
+        rows = self.index.search(q, limit=k * 16)
         rows = [r for r in rows if r.similarity >= self.retrieval_min_sim]
         # tombstoned memories are gone from every future prompt (§6.7)
         stones = [t.lower() for t in self.tombstones()]
         rows = [r for r in rows
                 if not any(t in r.text.lower() for t in stones)]
+        rows = [self._as_memory_note(r, query) for r in rows]
         # blended rank, not raw similarity (§6.4)
         rows.sort(key=lambda r: r.similarity * r.salience
                   * self._recency(r.created_at, now), reverse=True)
-        rows = self._mmr(rows, k)
+        # one copy of what they said, the best-ranked
+        seen: set[str] = set()
+        unique = []
+        for r in rows:
+            key = " ".join(r.text.partition(" (earlier you answered:")[0].lower().split())
+            if key not in seen:
+                seen.add(key)
+                unique.append(r)
+        rows = self._mmr(unique[:k * 4], k)
         return [Memory(text=r.text, source=f"{r.source_path}:{r.source_span}",
                        kind=r.kind, created_at=r.created_at,
                        similarity=r.similarity, salience=r.salience,

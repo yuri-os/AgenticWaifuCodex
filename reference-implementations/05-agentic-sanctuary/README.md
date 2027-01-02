@@ -78,8 +78,8 @@ Try the loop end to end:
 - **Let her make a promise** — say "remind me to call mom tomorrow", or get an "I'll
   look into that" out of her. `cat vault/goals.md`: it's there, with provenance
   (`promise:her-own-words`) and a due time. Come back the next day and she'll raise
-  it — once, at a reasonable hour — or you'll find "thought about it; chose not to
-  interrupt" in the journal, with the scored decision in the tick trace.
+  it — once, at a reasonable hour — or you'll find "wanted to reach them about it; not
+  sent — it's quiet hours" in the journal, with the scored decision in the tick trace.
 - **Leave her alone overnight** — DORMANT ticks every 15 minutes, and in the small
   hours DREAM folds yesterday's journal into `vault/memory/semantic/facts.md`. She
   wakes changed by yesterday.
@@ -202,7 +202,8 @@ both. "What did you do while I was gone?" is a page you open (the inner-life tab
 - **The murmur survived.** Build #4's self-talk was the room's heartbeat, and
   deleting it would have made the mind a regression. It's now a decided impulse —
   IDLE only, user present, long quiet — instead of a dice roll, and still never
-  persists.
+  persists. What she murmurs about rotates through four kinds of thing, so the plant
+  on the sill isn't her whole inner life.
 - **`git -C vault log` is load-bearing.** One commit per dirty tick, `self-edit:`
   commits for approved persona changes, `forget:` commits from the covenant — drift
   is never silent, and `git revert` undoes any of it.
