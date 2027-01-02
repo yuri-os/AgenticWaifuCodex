@@ -56,6 +56,10 @@ Every build from #1 on produces the one asset the eventual distillation / fine-t
 
 Get this right early and the fine-tune step is waiting on a decision, not on data; get it wrong and you reach Build #5 having discarded the very thing that would have let you bake the persona into the weights. The concrete record schema — fields, provenance, and the export-to-training pass — is the shared **corpus-log schema in Appendix D**, which every build writes to.
 
+## Before the first prompt: protect your choices from your coding agent
+
+You will probably build these with an AI coding agent. Before you give it the first task, put an `AGENTS.md` (or whichever instructions file your agent loads) in the repo, with the owner's-choices rule from ch. 22 at the top. Without it, the agent can add limits to what she says, does or wears that you never asked for, and not tell you. It takes a minute now. Finding those limits later means reading back through every prompt the agent ever touched (→ ch. 22, the build-time restriction, for the rule, a worked case, and the checks that go with it).
+
 ## Build-it-in-order, but ship after each
 
 Don't build the whole stack before shipping anything. Each build is a publishable artifact and a teaching milestone on its own:

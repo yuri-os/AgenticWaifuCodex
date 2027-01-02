@@ -9,6 +9,7 @@ Compact definitions of terms used throughout the book. Where a deeper treatment 
 | **Affection points (otome)** | Numeric tracker of relationship state; gates content/scenes. | ch 11 |
 | **Avatar (Live2D / VRM / portrait)** | The rendered visual form of the persona. | ch 25 |
 | **BM25** | Classical sparse-text retrieval; pairs with dense for hybrid RAG. | ch 16 |
+| **Build-time restriction** | A limit on the companion that an AI coding agent adds while writing code, unrequested and often unreported. | ch 22 |
 | **Canon** | The agreed-upon body of fictional facts about a world or character. | ch 10 |
 | **Character card (V2/V3)** | Standardised file format encoding a persona; the RP community's interchange standard. | ch 07 |
 | **Chub.ai / CharacterHub** | Largest community marketplace for character cards. | ch 07 |

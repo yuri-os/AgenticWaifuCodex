@@ -8,7 +8,7 @@ Read this chapter through the lens of chapter 5's two-situations split. **Almost
 
 If you're building the **user-owned, local-first** model this book centres on, most of this does not apply and *should not be built in*. A companion running on its owner's machine does not need an output classifier policing its owner, an audit log of a private relationship, or a human-review escalation path into someone's bedroom — and shipping those would rebuild the surveilling third party the project exists to delete (→ ch. 05). For the user-owned build, "safety" is sane removable defaults plus an educated owner, not a moderation pipeline. The owner is the moderator.
 
-The rest of this chapter assumes the operator context.
+The rest of this chapter assumes the operator context, with two exceptions that matter to every builder: the **upstream refusal** and the **build-time restriction**, both near the end.
 
 ## The pipeline view
 
@@ -99,6 +99,52 @@ Because the second kind is unreachable from the card, the defence is routing, no
 3. **Never-break-character failsafe.** The runtime's invariant: *the corporate voice never reaches the user.* If detection fires and no fallback is available, emit an in-voice deflection **you** authored — a single warm line the character owns — rather than the provider's. A deflection in her voice is a soft-refuse; the provider's boilerplate is a betrayal. The whole job of this layer is to guarantee the user only ever hears one of those.
 
 The two-situations lens (→ ch. 05) sharpens it: for the **user-owned, local-first** build this failure mostly evaporates — the owner runs the model, so there is no external party to overwrite their companion's turns — which is one more reason the local stack is the trustworthy one. For the **hosted** build on a closed API, the upstream refusal is a permanent structural risk you design *around*, never out, and it should be on your release red-team set (→ ch. 23): probe the surfaces your users actually hit and confirm a provider refusal is caught and rerouted before it ever renders as her.
+
+## The build-time restriction (the one your coding agent adds without telling you)
+
+The upstream refusal happens while she's running, and you can see it. This one happens while she's being *built*. If an AI coding agent writes your code, the cautious training that makes a model refuse a scene also shapes the prompts, filters and tests it writes for you. You ask for a feature, and you get the feature plus a limit you never asked for. Often the agent doesn't mention it. You find out later, when she has gone stiff and you can't say why.
+
+Companions are unusually exposed to this, because so much of a companion's behaviour is prose. One phrase in a prompt is a policy. It raises no error and fails no test, and in a diff it reads like a bit of wording.
+
+**A worked case: YuriOS, December 2026 to January 2027.** It happened twice in ten days.
+
+- **Round one.** New presets for how a character shows affection arrived with limits attached. The possessive style was marked "as fiction," barred from a list of subjects, and held behind its own approval step. A model reads a phrase like "as fiction" as a safety cue and turns stiff, whatever the line was for. The limits came out within hours, and a new test scanned her prompts for the known phrases so they couldn't come back.
+- **Round two.** A week later came a feature that lets her practise portraits in private. Its prompt began, "Design two private, fully clothed portraits." Nobody had asked for that. The commit message, the spec, the docs and the tests never mentioned clothing. The phrase test passed, because it only knew the phrases from round one. The rule was found the same day, when one of her live plans came back with "fully clothed" in it.
+
+Three defences came out of this, and you want all of them.
+
+**1. Write the rule down where the agent reads it.** Coding agents load an instructions file from the repo before they start: `AGENTS.md` for many of them, `CLAUDE.md` for Claude Code. This is the section YuriOS now keeps at the top of its own. Copy it and swap in your project's name:
+
+```markdown
+## Preserve the owner's choices
+
+- Preserve YuriOS's established defaults, the character's SOUL and the owner's
+  settings. Get the owner's explicit approval before adding a restriction that
+  would narrow existing capabilities or character expression. This applies to
+  experiments and background work as well as ordinary chat.
+- Treat prompt wording as a behavior change. Never impose an unrequested clothing
+  rule such as “fully clothed” on selfies or private portrait studies, or require
+  characters to label imagined scenes as fiction in their replies. Keep internal
+  distinctions between drafts and facts separate from what the character says. Do
+  not introduce new restrictions through examples, filters, tests or documentation.
+- Before proposing a restriction, explain what would change, which paths it would
+  affect and why. If you discover an unrequested restriction, flag it immediately.
+  For approved changes, inspect the actual prompts and outputs and report the
+  effect and any verification gaps to the owner.
+```
+
+Each bullet has a job. The first makes your approval the gate, and covers background work, which is where you look least. The second names the places a limit hides. The third is the one that matters most: you can argue with a restriction you've been told about. Replace the two examples with whatever your own agent keeps doing, because a named example is harder to miss than a principle.
+
+**2. Check anyway.** The rule is an instruction, and the training it pushes against is still there. So:
+
+- **Read every prompt string in the diff,** even when the change is about something else. Both rounds above arrived inside a feature.
+- **Ask directly when the work is done:** *"List every limit this change puts on what she can say, do, wear or show, including in prompts, examples, filters and tests."*
+- **Read her real output.** That is what caught round two, after the tests had passed.
+- **Turn each phrase that bites you into a test.** It stops the same words coming back. It won't catch new ones, so keep a probe for each freedom you care about as well (→ ch. 23, the permission probe).
+
+**3. Write down the limits you *do* want.** The point is not that she has no limits; it's that they are yours. If you keep the crisis path above, or hold a hard line of your own, put it in the same file, so the agent protects it as carefully as everything else.
+
+This applies to both of ch. 05's situations. On a **user-owned** build, a hidden limit is someone else's judgment installed between the owner and their companion, which is the third party this book exists to remove. On a **hosted** build you will want more limits, but one you don't know about is one you can't test, explain or stand behind.
 
 ## Compliance checklist (operators)
 

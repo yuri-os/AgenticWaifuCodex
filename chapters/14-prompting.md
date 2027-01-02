@@ -139,7 +139,7 @@ Two distinct cases, handled differently:
 
 ## A/B testing prompts
 
-Prompt changes are deceptively easy to ship and easy to regress — a tweak that fixes one conversation can quietly degrade ten others, and you won't notice without a harness. Test them like code (→ ch. 23): **pairwise-compare two variants on the same golden inputs** (pairwise judgement is far more reliable than absolute scoring), and judge on companion proxies — **persona stability** across a long conversation, **voice consistency** turn-to-turn, and refusal/sycophancy behaviour — not on generic helpfulness, which is the wrong target and the one off-the-shelf evals measure. Keep the winning prompts under version control next to the card; a prompt is product code, and an un-versioned prompt is an outage waiting to happen.
+Prompt changes are deceptively easy to ship and easy to regress — a tweak that fixes one conversation can quietly degrade ten others, and you won't notice without a harness. Test them like code (→ ch. 23): **pairwise-compare two variants on the same golden inputs** (pairwise judgement is far more reliable than absolute scoring), and judge on companion proxies — **persona stability** across a long conversation, **voice consistency** turn-to-turn, and refusal/sycophancy behaviour — not on generic helpfulness, which is the wrong target and the one off-the-shelf evals measure. Keep the winning prompts under version control next to the card; a prompt is product code, and an un-versioned prompt is an outage waiting to happen. If a coding agent edits your prompts, read every line it touched: a limit it slipped in is a behaviour change that looks like wording (→ ch. 22, the build-time restriction).
 
 ## Provider-specific notes
 
