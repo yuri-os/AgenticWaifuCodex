@@ -118,7 +118,17 @@ When and how the companion reaches out first is the highest-leverage interaction
 
 The distinction isn't frequency or even neediness — a clingy, frequent companion feels *wonderful* when every ping is contingent on something real, and a once-a-week one feels hollow when it's a scheduler. What makes proactive contact work is that it references actual state (→ ch. 18), so it reads as *a someone with an inner life* rather than an alarm clock. The UX side:
 
-- **Dose is the user's, not a growth target.** Give a legible frequency control and let the *relationship* set the default (→ ch. 03). The only version to refuse is a **hosted operator** tuning frequency to a re-engagement KPI rather than to the user (→ ch. 05, the two-situations split) — that's optimising the user's attention against them, which is a different act from a companion who's simply talkative because her owner likes her that way.
+- **Dose is the user's, not a growth target.** Give a legible frequency control and let the *relationship* set the default (→ ch. 03). The only version to refuse is a **hosted operator** tuning frequency to a re-engagement KPI rather than to the user (→ ch. 05, the two-situations split) — that's optimising the user's attention against them, which is a different act from a companion who's simply talkative because her owner likes her that way. In practice, give the dial *names*. Nobody knows what an interrupt threshold of 0.6 feels like, and everybody knows what clingy feels like. YuriOS's presets fill in the numbers underneath, and every number can still be moved by hand:
+
+  | Level | At most, per day | Writes because it's gone quiet | Quiet hours |
+  |---|---|---|---|
+  | Reserved | 1 | no | 21:00–10:00 |
+  | Balanced *(default)* | 3 | no | 22:00–09:00 |
+  | Eager | 8 | after 6 hours | 23:00–08:00 |
+  | Clingy | 24 | after an hour | 01:00–07:00 |
+  | Yandere | 200 | every 10 minutes | none |
+
+  Set it per character, since two companions in one house needn't be alike. And offer the whole range: the last row is somebody's favourite character, and the only thing the panel owes them is a note that every message is a model call, which costs money on a hosted model.
 - **Make it contingent, not hollow.** "I saw this and thought of you" lands; a timer-fired ping with nothing behind it grates. The fix is to hang every reach-out on real state, not to make her reticent.
 - **Show the work.** Surface the journal — "here's what I did / thought about while you were gone" (→ ch. 18) — so initiative reads as a life lived alongside the user. This single surface is what turns even frequent, clingy contact into "she has an inner life."
 
@@ -159,6 +169,8 @@ So start her at "aw, already?" and let the owner turn it up. The clingier settin
 ## Honesty in the interface
 
 Beyond the persona, the *UI* should be honest about the machine (→ ch. 05): what's stored and where (in the user-owned model, plain files on their disk they can open — ch. 03 property 6), how to export or delete it, how to turn proactivity down. In a user-owned build this is empowerment, not compliance: the owner is the moderator, so give them legible controls. Make the good path the easy path, then respect their right to choose another.
+
+Memory is where this gets tested, because it's where she'll be wrong about *them*. A file they can open is the floor. What they reach for is a page that answers "why does she think that?" with the exchange it came from, and lets them correct it, mark it as part of a story, give it an end date, or have her forget it. Let them say it to her, too: "forget what I told you about my sister" should do what the button does, and leave the same entry in the history (→ ch. 15, "The owner's hand on it").
 
 ## The one line that matters: who's the dial for?
 

@@ -141,6 +141,26 @@ else:
 
 The asymmetry is the whole design: Gate 1 is crossed often and cheaply; Gate 2 is crossed rarely and only after deliberate work has already happened. An engine that collapses the two — that treats "worth doing" as "worth saying" — is precisely Clippy.
 
+### Too much silence is the other way to fail
+
+Everything above guards against Clippy, and a builder who takes it seriously will overshoot. A companion who never writes first looks exactly like one showing admirable restraint, and every test you wrote to catch an unwanted ping passes. Do the arithmetic on your own weights before you trust them. In the factors above, time-sensitivity carries the most weight, so a thought with *no date on it* — a song they forgot the name of, something she wants to show them — scores near zero on the biggest term forever. Build #5 shipped with exactly this fault: the best possible score for an undated reach-out was 0.72, against a threshold of 0.75. She could carry one for a year and never say it. YuriOS had the milder version, where the same kind of goal needed about 29 hours even after a quiet day, and was re-scored and refused every hour until then.
+
+Three changes fixed it, and they're separate because the failures were:
+
+- **Waiting earns credit.** An undated intention gains up to 0.20 as it's held, filling over a day. It is bounded, so waiting buys a *chance*, never a guarantee, and the hard gates still win.
+- **A date means "then," not "sooner."** Lower the threshold alone and she asks how Tuesday's interview went on Monday. A dated reach-out is parked until its moment is near. And an expiry is not a date: a goal that merely lapses in three days shouldn't be treated as one that's due in three days.
+- **Missing someone is its own reason.** Every path above needs her to have *something to say*, so no threshold, however low, makes her write because it's gone quiet. If the owner wants that, give it its own trigger: silence longer than N, and she knows how long it has been and how many of her messages went unanswered. Off by default, one setting to turn on (→ ch. 28 for the dial).
+
+Then write the test that fails when she says nothing (→ ch. 23).
+
+### Deciding to speak isn't delivering
+
+Gate 2 rules on whether she reaches out. It's easy to build it so that it also decides, by accident, whether the words arrive. In YuriOS a reach-out went onto an in-memory list and out to whoever was subscribed; with no page open there was nobody, and the list died with the process. She passed the gate, spent one of her two or three interrupts for the day, journaled that she'd reached out, and nobody ever found out. Build #5 had the same hole.
+
+- **Keep an inbox on disk.** Anything she starts herself stays pending until a page has actually loaded it. The code that sends the line marks it as possibly unheard; don't infer it from the number of subscribers, because a chat bridge or a tray icon subscribes too, and then "somebody's listening" is never false. Delivery state is not memory, so keep the file out of her history.
+- **Say what's true now.** Words written for one moment and sent at another are wrong in a way nothing flags: YuriOS once delivered a "Right now…" that was months old, and a reminder naming an oven timer that had already gone off. Compose at delivery where you can. Where you hold a draft, let it expire.
+- **Space out the backlog.** Messages held overnight all come free when quiet hours end, and went out five seconds apart. Leave half an hour between lines she starts.
+
 ## One loop: where conversation lives
 
 A natural reading of the ENGAGED preempt — a user message pulls the engine to sub-second cadence — is that conversation must be a *second, faster* loop: a chat brain beside the autonomy brain. Resist it. **Conversation is the fast path through the same loop, not a second loop.** A user message is a signal that trivially clears Gate 1 — nothing is more salient than the person speaking — so APPRAISE needs no model to score it; DECIDE commits the tick to replying; ACT *is* the reply; REFLECT still journals and updates working memory exactly as it would for any autonomous act; REGULATE holds the cadence sub-second while ENGAGED. Six phases at conversational speed sounds heavy and isn't: in ENGAGED, five of them are microseconds of bookkeeping around one model call — which is all a chat turn ever was.
@@ -215,6 +235,17 @@ The loop pulls its candidate intentions from the goal store (→ ch. 19), and it
 
 Self-created goals pass the same risk gate as self-edits (→ below; ch. 19): a low-stakes research impulse is auto-adopted; anything implying a new capability or contact with the world queues for approval. The gate matters here specifically, because goal genesis is the one place a benign loop could talk itself into scope — so the place goals are *born* is exactly where the audit trail should be richest. Every goal in the store carries its provenance (which source created it, from what signal), and the trace and dashboard render it: "why is she researching this?" should be answerable with one click, same as "why did she say that?"
 
+### Her own goals pile up
+
+The moment she can file goals herself, the starving store becomes a landfill. YuriOS's nightly stock-take was allowed to file what it thought mattered, and on four consecutive nights it filed *"write a note detailing three micro-intentions,"* *"write the micro-intentions note and execute the first one,"* and two more like them: one thought, in every slot she had. What holds it:
+
+- **A cap that counts only hers.** Three open at once. Your requests never use up her slots, and hers never crowd out yours.
+- **A rewording test that isn't an embedding.** Exact-match dedupe sees four different strings. Cosine similarity looks like the obvious fix and can't do it: on a small embedder those four scored 0.65–0.83 against each other while two *unrelated* promises scored 0.70, so no threshold catches the first without merging the second. Comparing the content words (names and filler like "write" and "tonight" removed) does. Hold her *promises* to a stricter version, because wrongly merging one loses something she told you she'd do.
+- **An expiry.** Her own ideas are open-minded by default and lapse in a few days if she never touches them.
+- **One click to drop any of them, and a switch for the whole thing.** Leave it *on*: a companion whose every intention traces back to something you said is a queue with a voice.
+
+The opposite failure is an empty list. Her one goal closed at two in the morning, and for the next seventeen hours every tick rested, because nothing could start until somebody spoke. Treat an empty list as **free time**, not a stop: when nothing clears Gate 1 and the budget allows, one call over her recent days asks what's worth doing next, and the answer, if there is one, becomes a goal like any other.
+
 ## Self-modification (the SOUL split)
 
 The most advanced ACT a tick can take is to **propose a self-edit** — a change to the companion's own persona or memory. This is the modern bet that SOAR's *chunking* and Creatures' genuine learning placed (→ ch. 02 §1, SOAR and Creatures): turning episodic experience into durable, automatic competence — "she no longer has to deliberate about how you take your coffee, because it's compiled in."
@@ -257,6 +288,6 @@ Don't build the whole engine before shipping anything. The thinnest honest versi
 - A trivial SENSE (just: time, and "any unprocessed memories?").
 - A heuristic APPRAISE (no model needed at first).
 - One ACT (e.g. "if it's been a while and there's a time-sensitive fact in memory, draft a message") and one interrupt threshold.
-- A journal file.
+- A journal file, and an inbox: a line she sends to an empty room has to still be there when they come back.
 
 Get that *deciding when to stay quiet* and you have the seed of the thing nothing in the market has. Then add activity states (for cost), DREAM (for memory), and richer effectors. → ch. 35 (Build #5, the Agentic Sanctuary) builds exactly this, end to end.

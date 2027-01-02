@@ -97,6 +97,7 @@ REACH_OUT_CUE = (
 HELD_BECAUSE = {
     "quiet hours": "it's quiet hours",
     "daily cap": "today's reach-outs are used up",
+    "too early": "it isn't time yet",
     "below threshold": "not pressing enough to interrupt yet",
 }
 
@@ -446,14 +447,21 @@ class MindLoop:
             self.interrupts = {"date": today, "count": 0}
         world = self.world.snapshot()
         last_out = world.get("last_contact_out")
+        due_now = goal.is_due(self.clock, 6)
+        # an undated intention earns its chance by waiting; a dated one waits
+        # for its moment, or she asks about Tuesday's interview on Monday
+        waited = ((self.clock.now() - ts_of_iso(goal.created)) / 3600
+                  if goal.due is None and goal.created else 0.0)
         decision = score_interrupt(
             clock=self.clock,
             relevance=goal.priority,
-            time_sensitivity=1.0 if goal.is_due(self.clock, 6) else 0.2,
+            time_sensitivity=1.0 if due_now else 0.2,
             last_contact_out=ts_of_iso(last_out) if last_out else None,
             interrupts_today=self.interrupts["count"],
             max_interrupts_per_day=self.cfg.mind_max_interrupts_per_day,
-            threshold=self.cfg.mind_interrupt_threshold)
+            threshold=self.cfg.mind_interrupt_threshold,
+            waiting_hours=waited,
+            too_early=goal.due is not None and not due_now)
         interrupt = {"score": decision.score, "threshold": decision.threshold,
                      "outcome": decision.outcome, "factors": decision.factors,
                      "held_by": decision.held_by, "goal": goal.text}
@@ -489,7 +497,7 @@ class MindLoop:
                 return ({"what": None, "result": "no words came"}, interrupt,
                         [f"went to reach them about {goal.text} and the words "
                          "didn't come; not sent"])
-            self.post_message("assistant", text, proactive=True)
+            self.post_message("assistant", text, proactive=True, unheard=True)
         self.world.note_contact_out()
         self.interrupts["count"] += 1
         self.goals.set_state(goal.id, "done")

@@ -118,6 +118,7 @@ def _journal(vault) -> str:
 async def test_a_held_reach_out_says_what_held_it_once_a_day(cfg, seeded_vault):
     """The journal is what she reads back as her own past (SPEC §18.3)."""
     rig = make_mind(cfg, seeded_vault)
+    rig.mind.cfg.mind_interrupt_threshold = 0.9            # an owner who wants quiet
     rig.mind.goals.add("the book they mentioned", kind="reach_out", priority=0.8)
     traces = await run_mind(rig, hours=8)                  # Monday, 09:00 to 17:00
     held = [t for t in traces if t["interrupt"].get("outcome") == "SILENT"]

@@ -239,6 +239,10 @@ collapsing them is precisely Clippy.
   SILENT regardless of score, and `MIND_MAX_INTERRUPTS_PER_DAY` zeroes the score
   outright. Both dials are the **user's** (§25) — you cannot tune the dial against
   someone who holds it.
+  **It MUST be possible to get through.** An undated reach-out has no time-sensitivity
+  to score, so it earns a waiting credit instead: up to 0.20, filling over 24 hours
+  from when it was filed. A dated one **MUST** be held as `too early` until six hours
+  before its date, whatever it scores. `MIND_INTERRUPT_THRESHOLD` defaults to 0.6.
 - §18.3 **Outcomes, ascending imposition:** **SILENT** — the default: do it quietly
   and journal what held it (a stale non-blind goal is let go with a journal line; the
   journal, not notifications, carries the value); **SUGGEST** — one composed line posted to the
@@ -247,6 +251,10 @@ collapsing them is precisely Clippy.
   `proactive` chat line if the room is empty. Every delivery **MUST** bump the daily
   count, note the contact in the world model, and close the goal. A compose that comes
   back empty is not a delivery: no interrupt is spent and the goal stays open.
+  **A line posted to the chat MUST survive a restart** until a page has loaded it:
+  `world/inbox.py` keeps it in `state/inbox.json`, which is delivery state and **MUST
+  NOT** enter the Vault's history. The caller marks the line `unheard`; it is never
+  inferred from the number of subscribers.
   **The journal line says what happened**, because DREAM and recall read it back as
   her past. A delivery's line carries her words, or that she said it aloud; a held
   reach-out's line **MUST** name what held it (quiet hours, the daily cap, below
@@ -309,6 +317,9 @@ changed by yesterday.
   an offline heuristic keeps the pass alive with no model), deduped against
   `memory/semantic/facts.md`, appended there with their source day, and indexed at
   **salience 2.0** so recall prefers the distilled fact over the raw exchange.
+- **The night honours the forget ledger.** Journal entries that mention a forgotten
+  selector **MUST** be left out of what the summariser reads, and a fact that mentions
+  one **MUST NOT** be kept. The journal itself is not edited.
 - **Oldest-first and resumable** (`state/dream_progress.json`): a night that runs out
   of budget leaves a backlog, not an overrun, and the next DREAM tick resumes. The
   night's work is journaled ("slept on it: folded … into what I keep").
@@ -446,7 +457,10 @@ brain with fake models:
   power-off: one suspend-gap catch-up, journaled, not re-sensed); **her own promise**
   ("I'll sleep on cat names" → a `reach_out` goal with promise provenance and a due
   time, journaled as made); **a timer is a promise** (announce queues while nobody can
-  hear, delivers when a page attaches).
+  hear, delivers when a page attaches); **an undated thought** (filed Monday, said once
+  within 36 h: the one scenario that fails on silence).
+- §27.3 **The delivery chain** — one test builds the real Runtime on fake models: a
+  reach-out into an empty room, a restart, and what `/api/history` gives the next page.
 
 ## §28 — Extends to
 

@@ -91,6 +91,18 @@ Two rules fall out of this and are worth stating plainly:
 - **Frontier tokens are for the user-visible turn only.** The APPRAISE pass runs every tick and must never touch the expensive model (→ ch. 18); fact extraction, intent classification, and memory summarisation are background work and belong on the small tier. This is the *two-tier model* pattern (→ ch. 13, ch. 18) realised at the serving layer.
 - **Degrade, never drop.** When the budget governor says no to a frontier call mid-conversation, the fallback is the local-large model, not silence. A slower, slightly-less-sharp reply keeps the relationship alive; a timeout doesn't.
 
+### One GPU, many jobs
+
+Routing decides *which* engine answers. On a home machine the answer is usually "the same one," and now her memory extraction, her nightly pass, her goal work, the image model and the person talking to her all want a single GPU. A priority queue looks like the solution, and it isn't enough. In YuriOS, asking for a selfie once took **three and a half minutes**, nearly all of it her reply waiting behind another character's fact extraction. The queue was correctly ordered. But **priority only orders the queue; a job that already holds the model keeps it**, and that one held it for seven minutes, reasoned its way through a 10,048-token budget, and answered nothing.
+
+- **Background work has to be cancellable mid-generation.** The moment a person's message *arrives* (not when it reaches the front of the queue), anything running on the local model for her own purposes stops. What was cut off is owed, and redone when nobody is waiting. The journal write never waits and is never cancelled.
+- **Make sure cancelling lets go.** A cancelled call that leaves its worker thread to pick up the lock later, with nobody to release it, turns a slow reply into a hang. Once cancellation is routine, you will hit this.
+- **One slot for all background thinking, house-wide.** Four characters whose nights fall due together should take turns. Work they asked for goes first, then her own, then maintenance; within a rank, whoever was served longest ago.
+- **Give the thinking a way to stop.** The runaway job was a reasoning model circling one undecidable question ("is that line durable, or roleplay?"). A tie-break in the prompt, *decide each claim once, and file what you can't call as low confidence*, took it from looping in 2 runs of 5 to 0 in 10.
+- **Spend idle time reading ahead.** Before the first word, a local model has to read her whole prompt: on an M4, 8,400 tokens took 43 seconds. Read the next turn's prompt while nothing else is running and the first word came in **4.6 seconds**. It only works if the prompt's stable parts come first (→ ch. 14), and it has to be the first thing that gives way.
+
+The order to hold in your head: the person, then what they asked for, then everything she does for herself. Nobody minds if she dreams an hour late.
+
 ## Deployment profiles: Raspberry Pi to datacenter
 
 The router above names three engines — `remote_frontier`, `local_large`, `local_small` — but those are *slots*, not fixed choices. What fills them is the **deployment profile**: a configuration the owner sets, because the right answer depends entirely on the hardware she's installed on and how much the owner values sovereignty over convenience (→ ch. 05; the owner sets the dial, not the builder).

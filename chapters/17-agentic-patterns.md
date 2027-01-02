@@ -36,6 +36,20 @@ So: two dials, not one ladder — and they can be set independently. You could r
 - **Reactive tool calls.** The model, mid-conversation, emits a structured call; your code runs it; the result returns to the context (→ MCP, below). Give every logical call a per-turn idempotency key and retain its decision/result, so a model retry, reconnect, or transport retry returns the original outcome instead of repeating a side effect. This is rung 5 and it's purely reactive — she does the thing *because you asked*.
 - **Scheduled and event-triggered initiative** (rungs 3–4 — morning rituals, calendar-end pings, an RSS item she'd care about) look like tool patterns but are really *autonomy*: they need something deciding *whether and when* to fire, which is the salience/interrupt model of ch. 18. Build them there, not as naked cron jobs (a timer can't decide to stay quiet).
 
+## She says it's done when it isn't
+
+Give a character tools and she gains a new way to lie without meaning to. Asked for two timers in one message, YuriOS's companion set one and said both were ticking. Asked for a selfie, she settled in front of a camera nobody had raised. This isn't a tool-calling bug in the usual sense: the reply is fluent, warm and in character, and *reads exactly the same whether or not anything ran*. For a roleplay model it is the natural completion, since describing the act is how acts happen in fiction. It gets caught later, when the soup has boiled over.
+
+Checking beats exhorting. "Never claim to have done something you haven't" is one more line for the model to agree with.
+
+- **Count what was asked.** Where a request can be read by rule — how many timers, is this a request for a picture — read it, and put a short note in the turn naming the tool it needs. Leave anything ambiguous to her.
+- **Let each result say what's still owed.** "Timer set. One more was asked for" beats "ok."
+- **Compare the reply with the ledger before it's final.** If the turn ends with a call still owed, run one silent pass that asks for it. One, not a loop.
+- **Tell her when her hands aren't there.** In the first seconds after a restart the tools hadn't connected, so she had none in her prompt, and she pretended. Wait briefly for them, and if they still aren't up, say so in the prompt, so that "I can't right now" is available to her.
+- **Don't let a "done" close over a call that didn't run.** In background work the same failure closes a goal: a step whose calls were malformed still ended with "goal complete," and it was believed. A done-mark on a step with an unexecuted call isn't done.
+
+The evaluation side is a one-line metric, and it's worth having: of the replies that claim an action, how many have a matching entry in the tool log? (→ ch. 23)
+
 ## MCP and the tool ecosystem
 
 The Model Context Protocol (Anthropic, 2024) has become the lingua franca for tool surfaces by 2026. For companion products it lets you:

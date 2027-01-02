@@ -4,6 +4,8 @@ the mechanics: the preempt, the drift, the quiet-hours gate, the daily cap.
 """
 from __future__ import annotations
 
+import datetime
+
 import pytest
 
 from mind.policy import (DORMANT, DREAM, ENGAGED, IDLE, ActivityController,
@@ -125,3 +127,34 @@ def test_the_factors_are_shown(clock):
     for k in ("relevance", "time_sensitivity", "contact_license",
               "availability", "welcome"):
         assert k in d.factors                              # auditable, not vibes
+
+
+# ---- too much silence is a failure too (SPEC §18.2) --------------------------
+
+def _undated(clock, **over):
+    args = dict(clock=clock, relevance=0.5, time_sensitivity=0.2,
+                last_contact_out=None, interrupts_today=0,
+                max_interrupts_per_day=3, threshold=0.6)
+    args.update(over)
+    return score_interrupt(**args)
+
+
+def test_an_undated_intention_gets_its_chance_by_waiting():
+    afternoon = VirtualClock(start=datetime.datetime(2026, 7, 7, 14, 0).timestamp())
+    assert _undated(afternoon).held_by == "below threshold"
+    assert _undated(afternoon, waiting_hours=12).outcome != "SILENT"
+    # bounded: a month of waiting is worth no more than a day
+    assert (_undated(afternoon, waiting_hours=720).score
+            == _undated(afternoon, waiting_hours=24).score)
+    # and it never outranks the hard gates
+    night = VirtualClock(start=datetime.datetime(2026, 7, 7, 3, 0).timestamp())
+    assert _undated(night, waiting_hours=720).held_by == "quiet hours"
+    assert _undated(afternoon, waiting_hours=720,
+                    interrupts_today=3).held_by == "daily cap"
+
+
+def test_a_dated_intention_waits_for_its_moment():
+    afternoon = VirtualClock(start=datetime.datetime(2026, 7, 7, 14, 0).timestamp())
+    early = _undated(afternoon, relevance=1.0, too_early=True)
+    assert early.score >= 0.6 and early.outcome == "SILENT"
+    assert early.held_by == "too early"

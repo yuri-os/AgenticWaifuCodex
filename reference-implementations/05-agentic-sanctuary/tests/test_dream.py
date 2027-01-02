@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import pytest
 
+from app import vaultgit
 from app.memory.store import FileMemoryStore
 from mind.dream import DreamConsolidator
 from mind.vaultio import MindVault
@@ -82,3 +83,23 @@ async def test_offline_heuristic_still_runs(tmp_path):
     assert report.facts_added == 1
     assert "anniversary" in (tmp_path / "vault" / "memory" / "semantic"
                              / "facts.md").read_text()
+
+
+async def test_the_night_does_not_relearn_what_was_forgotten(rig):
+    dream, clock, vault, store = rig
+    vaultgit.ensure_repo(vault)
+    _day_file(vault, "2026-07-05",
+              ["user: remember my ex is called Robin  ⇄  yuri: noted",
+               "user: remember I sail sundays  ⇄  yuri: noted"])
+    store.forget("Robin")
+    asked = []
+    real = dream.utility
+
+    async def spy(messages):
+        asked.append(messages[-1]["content"])
+        return await real(messages) + "\nTheir ex, Robin, still comes up"
+    dream.utility = spy
+    await dream.consolidate()
+    assert "Robin" not in asked[0], "the summariser never sees it"
+    facts = (vault / "memory" / "semantic" / "facts.md").read_text()
+    assert "sail sundays" in facts and "Robin" not in facts

@@ -26,6 +26,7 @@ heuristic, so the pass still runs with no model at all.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Awaitable, Callable
 
 from world.clock import Clock
@@ -41,6 +42,18 @@ SUMMARISE_SYSTEM = (
     "From this day's journal, list the 0-5 durable facts worth keeping "
     "long-term — things that will still matter in a month. One per line, no "
     "bullets, no preamble. If nothing durable happened output NOTHING.")
+
+
+def without_forgotten(text: str, stones: list[str]) -> str:
+    """The day's journal minus every entry that mentions something forgotten.
+
+    Forgetting edits USER.md and facts.md and leaves the journal alone, so a
+    night that read the journal whole would learn it all over again — and word
+    it differently, past the filter recall applies to the old wording."""
+    if not stones:
+        return text
+    entries = re.split(r"(?m)^(?=### )", text)
+    return "".join(e for e in entries if not any(s in e.lower() for s in stones))
 
 
 class ConsolidationReport:
@@ -97,7 +110,10 @@ class DreamConsolidator:
             if spent and spent + cost > token_budget:
                 report.exhausted_budget = True
                 break
-            facts = await self._summarise_day(day, text)
+            stones = [s.lower() for s in self.store.tombstones()]
+            facts = [f for f in await self._summarise_day(
+                         day, without_forgotten(text, stones))
+                     if not any(s in f.lower() for s in stones)]
             if facts:
                 existing = self.vault.read("memory/semantic/facts.md").lower()
                 added = [f for f in facts if f.lower() not in existing]

@@ -87,6 +87,9 @@ class _Store:
         @staticmethod
         def embed(xs): return [[0.0] for _ in xs]
 
+    @staticmethod
+    def tombstones(): return []
+
 
 async def test_an_oversized_day_still_consolidates(cfg, seeded_vault, clock):
     """A day bigger than the whole budget must not wedge the backlog: the

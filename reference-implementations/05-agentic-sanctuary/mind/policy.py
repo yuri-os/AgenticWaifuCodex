@@ -134,7 +134,11 @@ def score_interrupt(*, clock: Clock,
                     last_contact_out: float | None,
                     interrupts_today: int,
                     max_interrupts_per_day: int,
-                    threshold: float) -> InterruptDecision:
+                    threshold: float,
+                    waiting_hours: float = 0.0,
+                    too_early: bool = False) -> InterruptDecision:
+    """`waiting_hours` is how long an undated intention has been held, and
+    `too_early` says a dated one is still ahead of its moment (SPEC §18.2)."""
     now = clock.now()
     hours_since_contact = ((now - last_contact_out) / 3600
                            if last_contact_out else 48.0)
@@ -144,12 +148,18 @@ def score_interrupt(*, clock: Clock,
     availability = 1.0 if 9 <= h < 22 else 0.15             # don't ping at 3am
     welcome = max(0.0, 1.0 - interrupts_today / max(1, max_interrupts_per_day))
 
-    score = (0.30 * relevance + 0.35 * time_sensitivity
-             + 0.10 * contact_license + 0.15 * availability + 0.10 * welcome)
+    # Without this an undated intention tops out at 0.72 however much it matters:
+    # time-sensitivity is a third of the score and it has none. Under the old
+    # 0.75 threshold she could carry one forever and never say it.
+    waiting_credit = 0.20 * min(1.0, max(0.0, waiting_hours) / 24.0)
+
+    score = min(1.0, 0.30 * relevance + 0.35 * time_sensitivity
+                + 0.10 * contact_license + 0.15 * availability + 0.10 * welcome
+                + waiting_credit)
     if interrupts_today >= max_interrupts_per_day:
         score = 0.0                                          # the hard daily cap
 
-    if score < threshold or availability < 0.5:
+    if score < threshold or availability < 0.5 or too_early:
         outcome = "SILENT"   # THE DEFAULT — and quiet hours are a gate, not a weight
     elif score < threshold + 0.1:
         outcome = "SUGGEST"  # a soft line in the journal/chat, never spoken aloud
@@ -159,10 +169,12 @@ def score_interrupt(*, clock: Clock,
     if outcome == "SILENT":
         held_by = ("quiet hours" if availability < 0.5
                    else "daily cap" if interrupts_today >= max_interrupts_per_day
+                   else "too early" if too_early
                    else "below threshold")
     return InterruptDecision(round(score, 3), threshold, outcome, {
         "relevance": relevance, "time_sensitivity": time_sensitivity,
         "contact_license": round(contact_license, 2),
         "availability": availability, "welcome": round(welcome, 2),
         "interrupts_today": interrupts_today,
+        "waiting_credit": round(waiting_credit, 3),
     }, held_by)

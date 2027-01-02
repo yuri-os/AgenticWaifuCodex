@@ -142,3 +142,16 @@ async def test_timer_announce_queues_until_someone_can_hear(cfg, seeded_vault):
     await rig.mind.tick()
     assert not rig.mind._pending_announce
     assert any("tea" in c["cue"] for c in rig.speak.calls if c["delivered"])
+
+
+# --- something on her mind, and no date on it -------------------------------------
+
+async def test_an_undated_thought_is_said_within_a_day_or_so(cfg, seeded_vault):
+    """Every scenario above counts messages that should not be sent. This one
+    fails when she never sends any (SPEC §18.2)."""
+    rig = make_mind(cfg, seeded_vault)
+    rig.mind.goals.add("the song they said they'd forgotten the name of",
+                       kind="reach_out", priority=0.7)
+    await run_mind(rig, hours=36)
+    assert len(rig.post.proactive()) == 1
+    assert rig.post.proactive()[0]["unheard"]

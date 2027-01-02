@@ -95,7 +95,8 @@ pytest        # the §27 suite — the hard gate; green, entirely offline
 The suite runs with fake models on a `VirtualClock`: **days of an always-on mind run
 in milliseconds**, which is the only way the make-or-break component — the interrupt
 threshold — ships tuned instead of vibed (§27.2's scenario battery: "the interview
-was Tuesday", "the dark weekend", "the machine sleeps").
+was Tuesday", "the dark weekend", "the machine sleeps", and one that fails if she
+never speaks at all).
 
 ## The shape of it
 
@@ -194,7 +195,8 @@ both. "What did you do while I was gone?" is a page you open (the inner-life tab
 - **Reach-outs degrade by presence.** SPEAK goes aloud through the ambient seam
   (barge-in-able, latency-masked) when a page is open; into the chat as a `proactive`
   line — waiting like a text message — when the room is empty. She never speaks into
-  a room with nobody in it.
+  a room with nobody in it, and a line left there survives a restart until you've
+  opened the chat (`world/inbox.py`).
 - **A failing shelf item never becomes a retry loop.** A doc that won't ingest (no
   embedder backend running, a mangled file) is marked seen with one loud WARNING and
   retried when the file changes — found the hard way, running the build with Ollama

@@ -74,7 +74,10 @@ async def events(request: Request):
 
 @router.get("/api/history")
 async def history(request: Request):
-    return {"messages": request.app.state.rt.transcript[-100:]}
+    rt = request.app.state.rt
+    messages = rt.transcript[-100:]
+    rt.inbox.seen({m["id"] for m in messages})
+    return {"messages": messages}
 
 
 @router.get("/selfies/{name}")

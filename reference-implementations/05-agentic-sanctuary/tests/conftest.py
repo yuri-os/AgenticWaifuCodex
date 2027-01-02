@@ -190,9 +190,10 @@ class PostRecorder:
         self.clock = clock
         self.messages: list[dict] = []
 
-    def __call__(self, role, text, *, image_url=None, proactive=False):
+    def __call__(self, role, text, *, image_url=None, proactive=False,
+                 unheard=False):
         entry = {"role": role, "text": text, "ts": self.clock.now(),
-                 "proactive": proactive}
+                 "proactive": proactive, "unheard": unheard}
         self.messages.append(entry)
         return entry
 

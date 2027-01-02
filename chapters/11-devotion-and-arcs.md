@@ -54,6 +54,20 @@ The advancement rule is the craft. Avoid a raw point counter incremented per mes
 
 **Where the reference sits.** The canonical SOUL (`reference-implementations/yuri-soul/`) carries only the *seed* of all this, not the machine: `PERSONA.md`'s frontmatter sets the starting `relationship_phase: early`, and its `## Growth` section names the reveal tiers (day-one / mid / late) the arc moves through. The four coordinated systems above — the advancement rule, phase-gated lorebook unlocks, the DREAM pass, the prompt deltas — are deliberately the **runtime's** job (→ ch. 18; Build #5, → ch. 35), *not* baked into the portable card. The card hands the next runtime a phase to start from and a direction to grow toward; it does not ship the engine that does the growing (→ ch. 07, the card is the seed, the runtime grows it).
 
+### Write the stages down; let the model only judge
+
+An arc left to the model drifts: she's devoted by Thursday, or still a stranger in March, and you can't say why. YuriOS's answer is a small unit it calls a **block**, and the division of labour is the useful part whatever you call it. *A person writes the arc. The model only judges where things stand against it. Code applies the judgement, inside limits the model can't argue past.* Its slow-burn preset runs stranger → acquaintance → friend → close → devoted like this:
+
+- **Each stage is a file**, replacing named sections of her persona while she's there: how she carries herself, her examples, what she'll say about herself. Nothing is improvised about who she is at `friend`.
+- **Each stage has a gate**, written as a condition over things that are *counted*, not felt: `stats.days_together >= 14 and trust >= 65 and count(needs) >= 3`. Days, turns and gaps come from the journal. The model moves `trust`, by at most a fixed step per run.
+- **Moving up takes evidence.** The model has to quote the conversation that justifies it, and code checks that the quote is really there. This is the cheapest guard in the whole design: a model that must produce your actual words can't promote her on a feeling.
+- **A stage can wait for you.** Mark `devoted` as needing approval, and she stops at the door with her reasons and her quotes until you say yes.
+- **It runs between conversations**, every dozen turns or overnight, never inside one.
+
+Two things that will catch you out. **Whatever no stage replaces is the same at every stage.** If her constitution, her voice rules or one leftover example says she adores you, she adores the stranger too, and the arc is decoration. Write the base soul for the *first* stage. And you won't find that by reading files, so build a **preview** that prints her whole first-turn prompt at any stage and marks every passage that never changes.
+
+This is for owners who *want* a slow burn. Yuri is warm from the first hour (→ ch. 09), and a stage machine is no reason to change that.
+
 ## The intimacy hook
 
 Intimacy — including sexual roleplay, for users who want it — is a devotion lever like the others, and the engine supports it rather than refusing it (→ ch. 05, sovereignty; this project doesn't nerf capability). The design rule is narrow:

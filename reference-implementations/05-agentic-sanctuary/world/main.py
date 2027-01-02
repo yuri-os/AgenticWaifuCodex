@@ -40,6 +40,7 @@ from .brain import ToolBrain
 from .clock import Clock
 from .config import Config
 from .hub import EventHub
+from .inbox import Inbox
 from .selfies import SelfieLab, build_forge
 from .tools.guard import Guard
 from .tools.timers import TimerBoard
@@ -65,8 +66,10 @@ class Runtime:
         self.controller.hub = self.hub
         # the transcript ring (SPEC §2.6 — YuriOS parity): what /api/history
         # backfills and every `message` event appends to. In-memory on purpose;
-        # her *memory* is the Vault, this is just the visible chat.
-        self.transcript: list[dict] = []
+        # her *memory* is the Vault, this is just the visible chat. What she
+        # started and nobody has seen yet outlives a restart in the inbox.
+        self.inbox = Inbox(cfg.vault_dir / "state" / "inbox.json")
+        self.transcript: list[dict] = self.inbox.pending()
         self.stopping = asyncio.Event()        # ends open SSE streams on shutdown
         # the boot log the UI shows while she wakes (SPEC §6.4). Voice services
         # are declared here and resolved on the warm-up thread; tools/mind on
@@ -193,10 +196,13 @@ class Runtime:
     # ---- the transcript (SPEC §2.6) ----
 
     def post_message(self, role: str, text: str, *, image_url: str | None = None,
-                     proactive: bool = False) -> dict:
+                     proactive: bool = False, unheard: bool = False) -> dict:
         """Commit one chat entry: append the ring, publish the `message` event.
         `proactive` marks lines she spoke unprompted (greeting, ambient, a
-        finished selfie) — the YuriOS flag, same meaning."""
+        finished selfie) — the YuriOS flag, same meaning. `unheard` marks a
+        reach-out, which may be going into an empty room: it is kept on disk
+        until a page loads the chat. The caller says so; it is never guessed
+        from the number of subscribers."""
         entry: dict = {"id": uuid.uuid4().hex[:8],   # dedup key: a page may see a
                        # message live AND in its /api/history backfill (a race
                        # the client resolves by id, not by guessing)
@@ -207,6 +213,8 @@ class Runtime:
             entry["image_url"] = image_url
         if proactive:
             entry["proactive"] = True
+        if unheard:
+            self.inbox.add(entry)                # on disk before anyone is told
         self.transcript.append(entry)
         del self.transcript[:-200]
         self.hub.publish("message", entry)
